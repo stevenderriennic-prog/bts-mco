@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTS MCO - Gestion Operationnelle</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;color:#1a202c;min-height:100vh}
+.lock{position:fixed;inset:0;background:linear-gradient(135deg,#1e3a5f,#2d6a9f);display:flex;align-items:center;justify-content:center;z-index:9999}
+.lbox{background:white;border-radius:20px;padding:2.5rem 2rem;text-align:center;max-width:400px;width:90%}
+.lbox h2{font-size:1.5rem;color:#1e3a5f;margin-bottom:.4rem}
+.lbox p{color:#718096;margin-bottom:1.5rem;font-size:.9rem}
+.lbtn{width:100%;padding:1rem;border-radius:12px;border:2px solid #e2e8f0;cursor:pointer;font-size:1rem;font-weight:700;background:white;margin-bottom:.75rem;transition:all .2s}
+.lbtn.s{border-color:#48bb78;color:#22543d}.lbtn.s:hover{background:#f0fff4}
+.lbtn.t{border-color:#ed8936;color:#7b341e}.lbtn.t:hover{background:#fffaf0}
+.pzone{display:none;margin-top:.5rem}
+.pzone p{font-size:.88rem;color:#4a5568;margin-bottom:.5rem}
+.pzone input{width:100%;border:2px solid #e2e8f0;border-radius:8px;padding:.75rem;font-size:1.2rem;text-align:center;letter-spacing:.4rem;margin-bottom:.5rem}
+.pzone input:focus{border-color:#ed8936;outline:none}
+.perr{color:#e53e3e;font-size:.85rem;display:none;margin-bottom:.5rem}
+.tscr{position:fixed;inset:0;background:linear-gradient(135deg,#1a2d45,#2d6a9f);display:none;align-items:center;justify-content:center;z-index:9998}
+.tbox{background:white;border-radius:20px;padding:2rem;text-align:center;max-width:480px;width:90%}
+.tbox h2{font-size:1.3rem;color:#1e3a5f;margin-bottom:.4rem}
+.tbox p{color:#718096;font-size:.88rem;margin-bottom:1.2rem}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1rem}
+.tbtn{border:2px solid #e2e8f0;border-radius:10px;padding:.9rem .5rem;cursor:pointer;font-size:.88rem;font-weight:700;background:white;transition:all .2s}
+.tbtn:hover{border-color:#2d6a9f;background:#ebf8ff}
+.tbtn.chosen{border-color:#f6ad55;background:#fffaf0}
+.tpzone{display:none;flex-direction:column;gap:.6rem}
+.tpzone input{border:2px solid #e2e8f0;border-radius:8px;padding:.7rem;font-size:1.1rem;text-align:center;letter-spacing:.4rem;width:100%}
+.tpzone input:focus{border-color:#2d6a9f;outline:none}
+.tperr{color:#e53e3e;font-size:.82rem;display:none}
+#app{display:none}
+.hdr{background:linear-gradient(135deg,#1e3a5f,#2d6a9f);color:white;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.hdr h1{font-size:1.05rem;font-weight:700}
+.hdr .sub{font-size:.78rem;opacity:.8;margin-top:2px}
+.hr{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.mbadge{padding:3px 12px;border-radius:20px;font-size:.78rem;font-weight:700}
+.mbadge.s{background:rgba(72,187,120,.3);border:1px solid #48bb78}
+.mbadge.t{background:rgba(237,137,54,.3);border:1px solid #ed8936}
+.tdisp{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:4px 12px;font-size:.85rem;font-weight:700}
+.sbadge{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:4px 14px;font-weight:700;font-size:.95rem}
+.nav{background:white;border-bottom:2px solid #e2e8f0;display:flex;padding:0 1rem;overflow-x:auto}
+.tab{padding:.8rem 1rem;cursor:pointer;font-size:.83rem;font-weight:500;color:#718096;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s}
+.tab:hover{color:#2d6a9f}
+.tab.active{color:#2d6a9f;border-bottom-color:#2d6a9f;font-weight:700}
+.tab.tonly{display:none}
+.main{padding:1.5rem;max-width:1100px;margin:0 auto}
+.sec{display:none}.sec.active{display:block}
+.card{background:white;border-radius:12px;padding:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:1.5rem}
+.card h2{font-size:1.05rem;font-weight:700;color:#1e3a5f;margin-bottom:1rem}
+.btn{padding:8px 20px;border-radius:8px;border:none;cursor:pointer;font-size:.9rem;font-weight:600;transition:all .2s}
+.btnp{background:#2d6a9f;color:white}.btnp:hover{background:#1e3a5f}
+.btns{background:#e2e8f0;color:#4a5568}.btns:hover{background:#cbd5e0}
+.btnt{background:#ed8936;color:white}.btnt:hover{background:#c05621}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hero{background:linear-gradient(135deg,#1e3a5f 0%,#2d6a9f 60%,#48bb78 100%);border-radius:16px;padding:2.5rem 2rem;color:white;text-align:center;margin-bottom:1.5rem}
+.hero h2{font-size:1.7rem;font-weight:800;margin-bottom:.5rem}
+.hero p{opacity:.85;font-size:.93rem;max-width:540px;margin:0 auto 1rem}
+.hstats{display:flex;justify-content:center;gap:2rem;flex-wrap:wrap}
+.hstat .n{font-size:1.7rem;font-weight:800}
+.hstat .l{font-size:.73rem;opacity:.75}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+.mcard{background:white;border-radius:12px;padding:1.3rem;box-shadow:0 2px 8px rgba(0,0,0,.07);border-left:5px solid #2d6a9f;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.mcard:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.mcard.c5{border-left-color:#48bb78}.mcard.c6{border-left-color:#ed8936}.mcard.cx{border-left-color:#9f7aea}
+.mcard h3{font-size:.93rem;font-weight:700;margin-bottom:.4rem}
+.mcard p{font-size:.8rem;color:#718096;margin-bottom:.6rem}
+.badge{padding:2px 9px;border-radius:20px;font-size:.7rem;font-weight:600;display:inline-block;margin:2px}
+.bpts{background:#ebf8ff;color:#2b6cb0}.beasy{background:#e8f5e9;color:#2e7d32}.bmed{background:#fff3e0;color:#e65100}.bhard{background:#fce8e6;color:#c53030}
+.qwrap{max-width:660px;margin:0 auto}
+.qtop{background:white;border-radius:10px;padding:.85rem 1.2rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.qprog{background:#e2e8f0;border-radius:10px;height:6px;margin-bottom:.5rem;overflow:hidden}
+.qpbar{background:linear-gradient(90deg,#2d6a9f,#48bb78);height:100%;border-radius:10px;transition:width .5s}
+.qmeta{display:flex;justify-content:space-between;font-size:.8rem;color:#718096;margin-bottom:.9rem}
+.qcard{background:white;border-radius:12px;padding:1.6rem;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:.9rem}
+.qctx{background:#f0f4f8;border-left:4px solid #2d6a9f;padding:.8rem 1rem;border-radius:0 8px 8px 0;margin-bottom:1rem;font-size:.86rem;line-height:1.6}
+.qq{font-size:.97rem;font-weight:600;margin-bottom:1.1rem;color:#1e3a5f}
+.opts{display:flex;flex-direction:column;gap:.55rem}
+.opt{background:#f7fafc;border:2px solid #e2e8f0;border-radius:8px;padding:.75rem 1rem;cursor:pointer;font-size:.88rem;transition:all .2s;display:flex;align-items:center;gap:9px}
+.opt:hover{border-color:#2d6a9f;background:#ebf8ff}
+.opt.correct{border-color:#48bb78!important;background:#f0fff4!important}
+.opt.wrong{border-color:#fc8181!important;background:#fff5f5!important}
+.oletter{width:25px;height:25px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;flex-shrink:0}
+.opt.correct .oletter{background:#48bb78;color:white}
+.opt.wrong .oletter{background:#fc8181;color:white}
+.exp{background:#f0fff4;border:1px solid #9ae6b4;border-radius:8px;padding:.85rem 1rem;margin-top:.85rem;font-size:.85rem;color:#22543d;display:none;line-height:1.6}
+.exp.show{display:block}
+.qfoot{display:flex;justify-content:space-between;align-items:center}
+.tc{width:40px;height:40px;border-radius:50%;border:3px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88rem;transition:all .3s}
+.tc.urg{border-color:#e53e3e;color:#e53e3e}
+.rp{text-align:center;padding:2rem 1rem}
+.rscore{font-size:3.2rem;font-weight:800;color:#2d6a9f}
+.rmsg{font-size:1.05rem;color:#4a5568;margin:.4rem 0 1.2rem}
+.sigdata{background:#fff8e1;border-left:4px solid #f6ad55;padding:1rem 1.2rem;border-radius:0 10px 10px 0;margin-bottom:1.3rem}
+.sigtbl{width:100%;border-collapse:collapse;font-size:.86rem}
+.sigtbl th{background:#1e3a5f;color:white;padding:7px 10px;text-align:left}
+.sigtbl td{padding:7px 10px;border-bottom:1px solid #e2e8f0}
+.sigtbl .sr td{background:#ebf8ff;font-weight:700;color:#1e3a5f;border-top:2px solid #2d6a9f}
+.sok{background:#f0fff4;color:#22543d;border:1px solid #9ae6b4;padding:2px 8px;border-radius:5px;font-weight:700;font-size:.82rem}
+.sko{background:#fff5f5;color:#742a2a;border:1px solid #fc8181;padding:2px 8px;border-radius:5px;font-weight:700;font-size:.82rem}
+.fbg{background:linear-gradient(135deg,#1e3a5f,#9f7aea);border-radius:16px;padding:2.5rem 2rem;text-align:center;color:white;margin-bottom:1.2rem}
+.fbg h3{font-size:.85rem;text-transform:uppercase;letter-spacing:2px;opacity:.7;margin-bottom:.9rem}
+.fq{font-size:1.4rem;font-weight:800;margin-bottom:1.8rem;line-height:1.4}
+.ft{font-size:3.5rem;font-weight:900;margin-bottom:1.3rem}
+.ft.urg{color:#fc8181}
+.fopts{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;max-width:580px;margin:0 auto}
+.fopt{background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:.9rem;cursor:pointer;font-size:.9rem;font-weight:600;transition:all .2s}
+.fopt:hover{background:rgba(255,255,255,.25)}
+.fopt.correct{background:rgba(72,187,120,.4);border-color:#48bb78}
+.fopt.wrong{background:rgba(252,129,129,.4);border-color:#fc8181}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:.9rem}
+.gcard{border-radius:10px;border:1px solid #e2e8f0;overflow:hidden;cursor:pointer;transition:box-shadow .2s}
+.gcard:hover{box-shadow:0 4px 15px rgba(0,0,0,.1)}
+.gfront{padding:1rem 1.1rem;min-height:72px;display:flex;align-items:center;font-weight:700;font-size:.92rem;color:white}
+.gback{padding:1rem 1.1rem;font-size:.85rem;color:#4a5568;line-height:1.6;background:#f7fafc;display:none}
+.gcard.flipped .gback{display:block}
+.stbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.stbl th{background:#1e3a5f;color:white;padding:.65rem .9rem;text-align:left}
+.stbl td{padding:.65rem .9rem;border-bottom:1px solid #e2e8f0}
+.stbl tr:nth-child(even){background:#f7fafc}
+.gold{color:#d69e2e;font-weight:700}.silver{color:#718096;font-weight:700}.bronze{color:#c05621;font-weight:700}
+.tpanel{background:#fffaf0;border:2px solid #ed8936;border-radius:12px;padding:1.3rem;margin-bottom:1.3rem}
+.tpanel h2{color:#c05621}
+.mgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.9rem}
+.msc{background:white;border-radius:10px;padding:.9rem;border:1px solid #e2e8f0}
+.msc label{font-size:.8rem;color:#718096;display:block;margin-bottom:3px}
+.msc input{width:100%;border:1px solid #cbd5e0;border-radius:6px;padding:5px 8px;font-size:.95rem}
+.msc .mn{font-weight:700;font-size:.92rem;margin-bottom:7px}
+.tl{position:relative;padding-left:26px;border-left:3px solid #e2e8f0;margin-left:8px}
+.tli{position:relative;padding:0 0 1.3rem 1.3rem}
+.tldot{position:absolute;left:-10px;top:4px;width:17px;height:17px;border-radius:50%;border:3px solid white}
+.tltime{font-size:.7rem;color:#718096;font-weight:600;margin-bottom:2px}
+.tltitle{font-weight:700;color:#1e3a5f;margin-bottom:3px;font-size:.92rem}
+.tldesc{font-size:.82rem;color:#4a5568}
+.cours-nav{display:flex;gap:8px;margin-bottom:1.2rem;flex-wrap:wrap}
+.cours-nav button{padding:7px 16px;border-radius:20px;border:2px solid #e2e8f0;background:white;cursor:pointer;font-size:.85rem;font-weight:600;color:#718096;transition:all .2s}
+.cours-nav button.active{border-color:#2d6a9f;background:#2d6a9f;color:white}
+@media(max-width:600px){.main{padding:1rem}.hero h2{font-size:1.3rem}.fopts{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="lock" id="lock">
+  <div class="lbox">
+    <div style="font-size:2.8rem;margin-bottom:.4rem">&#127974;</div>
+    <h2>BTS MCO</h2>
+    <p>Gestion Op&eacute;rationnelle &middot; Chapitres 5 &amp; 6</p>
+    <button class="lbtn s" id="btnEtu" onclick="goStudent()">&#x1F9D1;&#x200D;&#x1F393; Mode &Eacute;tudiant</button>
+    <button class="lbtn t" id="btnForm" onclick="showPin()">&#x1F510; Mode Formateur</button>
+    <div class="pzone" id="pzone">
+      <p>Entrez le code formateur :</p>
+      <input type="password" id="pinIn" maxlength="4" placeholder="&bull;&bull;&bull;&bull;" onkeydown="if(event.key==='Enter')tryPin()">
+      <div class="perr" id="perr">&#x274C; Code incorrect</div>
+      <button class="lbtn t" onclick="tryPin()" style="margin-bottom:.3rem">Valider &rarr;</button>
+      <button onclick="hidePin()" style="background:none;border:none;color:#718096;cursor:pointer;font-size:.85rem;text-decoration:underline">&larr; Retour</button>
+    </div>
+  </div>
+</div>
+
+<div class="tscr" id="tscr">
+  <div class="tbox">
+    <div style="font-size:2.2rem;margin-bottom:.4rem">&#x1F465;</div>
+    <h2>Choisissez votre &eacute;quipe</h2>
+    <p>S&eacute;lectionnez votre &eacute;quipe puis entrez son code.</p>
+    <div class="tgrid" id="tgrid"></div>
+    <div class="tpzone" id="tpzone">
+      <p style="font-size:.85rem;color:#4a5568">Code &eacute;quipe <strong id="chosenName"></strong> :</p>
+      <input type="password" id="tpinIn" maxlength="4" placeholder="&bull;&bull;&bull;&bull;" onkeydown="if(event.key==='Enter')valTeam()">
+      <div class="tperr" id="tperr">&#x274C; Code incorrect</div>
+      <div style="display:flex;gap:.6rem;justify-content:center">
+        <button class="btn btnp" onclick="valTeam()">Valider</button>
+        <button class="btn btns" onclick="backTeam()">Retour</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+<div class="hdr">
+  <div><h1 style="color:white">&#127974; BTS MCO &ndash; Gestion Op&eacute;rationnelle</h1><div class="sub">Chapitres 5 &amp; 6 &middot; Bilan &amp; Compte de r&eacute;sultat</div></div>
+  <div class="hr">
+    <span class="mbadge" id="mbadge">Etudiant</span>
+    <span class="tdisp" id="tdisp">&ndash;</span>
+    <span class="sbadge" id="gscore">&#11088; 0 pts</span>
+  </div>
+</div>
+<div class="nav">
+  <div class="tab active" id="tab0" onclick="goSec('home',0)">&#x1F3E0; Accueil</div>
+  <div class="tab" id="tab1" onclick="goSec('plan',1)">&#x1F5FA; Plan</div>
+  <div class="tab" id="tab2" onclick="goSec('q5',2)">&#x1F4CA; Quiz Bilan</div>
+  <div class="tab" id="tab3" onclick="goSec('q6',3)">&#x1F4C8; Quiz C.R.</div>
+  <div class="tab" id="tab4" onclick="goSec('flash',4)">&#x26A1; Flash</div>
+  <div class="tab" id="tab5" onclick="goSec('sig',5)">&#x1F522; SIG</div>
+  <div class="tab" id="tab6" onclick="goSec('verdict',6)">&#x2696; Verdict</div>
+  <div class="tab" id="tab7" onclick="goSec('cassolaris',7)">&#x1F3E2; Cas Solaris</div>
+  <div class="tab" id="tab8" onclick="goSec('cours',8)">&#x1F4D6; Cours</div>
+  <div class="tab" id="tab9" onclick="goSec('glos',9)">&#x1F4DA; Glossaire</div>
+  <div class="tab" id="tab10" onclick="goSec('scores',10)">&#x1F3C6; Scores</div>
+  <div class="tab tonly" id="tab11" onclick="goSec('teacher',11)">&#x1F527; Formateur</div>
+</div>
+<div class="main">
+
+<div class="sec active" id="home">
+  <div class="hero">
+    <h2>Bienvenue, d&eacute;tectives financiers !</h2>
+    <p>Deux classes r&eacute;unies, cinq &eacute;quipes en comp&eacute;tition. Ma&icirc;trisez le bilan et le compte de r&eacute;sultat !</p>
+    <div class="hstats">
+      <div class="hstat"><div class="n">2</div><div class="l">Chapitres</div></div>
+      <div class="hstat"><div class="n">5</div><div class="l">Equipes</div></div>
+      <div class="hstat"><div class="n">3h</div><div class="l">S&eacute;ance</div></div>
+      <div class="hstat"><div class="n">&#x1F3C6;</div><div class="l">Un vainqueur</div></div>
+    </div>
+  </div>
+  <div class="mgrid">
+    <div class="mcard c5" onclick="goSec('q5',2)"><h3>&#x1F4CA; Quiz Bilan &ndash; Chap. 5</h3><p>Actif, passif, FRNG, BFR&hellip; 15 questions chronom&eacute;tr&eacute;es.</p><span class="badge bpts">&#x1F31F; 200 pts</span><span class="badge beasy">Niveau 1</span></div>
+    <div class="mcard c6" onclick="goSec('q6',3)"><h3>&#x1F4C8; Quiz Compte de r&eacute;sultat &ndash; Chap. 6</h3><p>Charges, produits, SIG, ratios&hellip; 15 questions.</p><span class="badge bpts">&#x1F31F; 300 pts</span><span class="badge bmed">Niveau 2</span></div>
+    <div class="mcard" onclick="goSec('flash',4)"><h3>&#x26A1; D&eacute;fi Flash</h3><p>Questions surprises projet&eacute;es au tableau.</p><span class="badge bpts">&#x1F31F; 50 pts/q</span><span class="badge bmed">Collectif</span></div>
+    <div class="mcard cx" onclick="goSec('sig',5)"><h3>&#x1F522; D&eacute;fi SIG &ndash; Nautic Armor</h3><p>Calculez les SIG &agrave; partir du compte de r&eacute;sultat.</p><span class="badge bpts">&#x1F31F; 400 pts</span><span class="badge bhard">Niveau 3</span></div>
+    <div class="mcard" onclick="goSec('cassolaris',7)"><h3>&#x1F3E2; Cas Solaris Distribution</h3><p>Analysez les performances d&rsquo;une entreprise r&eacute;elle.</p><span class="badge bpts">&#x1F31F; 400 pts</span><span class="badge bhard">Niveau 3</span></div>
+    <div class="mcard c5" onclick="goSec('cours',8)"><h3>&#x1F4D6; Cours &ndash; Chapitres 5 &amp; 6</h3><p>Consultez le cours &agrave; tout moment pendant la s&eacute;ance.</p><span class="badge beasy">R&eacute;f&eacute;rence</span></div>
+  </div>
+</div>
+
+<div class="sec" id="plan">
+  <div class="card"><h2>&#x1F5FA; D&eacute;roul&eacute; &ndash; 3 heures</h2><div class="tl" id="tlc"></div></div>
+  <div class="card"><h2>&#x1F4CB; R&egrave;gles du jeu</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem">
+      <div style="background:#ebf8ff;border-radius:10px;padding:.9rem"><div style="font-size:1.2rem;margin-bottom:5px">&#x1F3C5;</div><b style="font-size:.88rem">Points</b><p style="font-size:.8rem;color:#4a5568;margin-top:3px">Bonne r&eacute;ponse = +20 pts + bonus rapidit&eacute;. Pas de malus.</p></div>
+      <div style="background:#f0fff4;border-radius:10px;padding:.9rem"><div style="font-size:1.2rem;margin-bottom:5px">&#x1F465;</div><b style="font-size:.88rem">Equipes mixtes</b><p style="font-size:.8rem;color:#4a5568;margin-top:3px">2 classes m&eacute;lang&eacute;es. Chaque &eacute;quipe a son code d&rsquo;acc&egrave;s unique.</p></div>
+      <div style="background:#faf5ff;border-radius:10px;padding:.9rem"><div style="font-size:1.2rem;margin-bottom:5px">&#x26A1;</div><b style="font-size:.88rem">D&eacute;fi Flash</b><p style="font-size:.8rem;color:#4a5568;margin-top:3px">Question projet&eacute;e. Premi&egrave;re &eacute;quipe correcte = 50 pts bonus.</p></div>
+      <div style="background:#fff5f7;border-radius:10px;padding:.9rem"><div style="font-size:1.2rem;margin-bottom:5px">&#x1F4A1;</div><b style="font-size:.88rem">Indice (&ndash;5 pts)</b><p style="font-size:.8rem;color:#4a5568;margin-top:3px">Disponible sur les questions de calcul. Co&ucirc;te 5 pts.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="q5">
+  <div class="qwrap">
+    <div class="qtop"><span style="font-weight:700;color:#1e3a5f;font-size:.92rem">&#x1F4CA; Chap. 5 &ndash; Le Bilan</span><div style="display:flex;align-items:center;gap:7px;font-size:.82rem;color:#718096">Temps : <div class="tc" id="tc5">30</div></div></div>
+    <div class="qprog"><div class="qpbar" id="pb5" style="width:0%"></div></div>
+    <div class="qmeta"><span id="qi5">Q 1/15</span><span id="qs5">0 pts</span></div>
+    <div id="qc5"></div>
+    <div class="qfoot"><span style="font-size:.8rem;color:#718096">Equipe : <strong id="qt5">&ndash;</strong></span><button class="btn btnp" id="bn5" onclick="nx5()" disabled>Suivant &rarr;</button></div>
+  </div>
+</div>
+
+<div class="sec" id="q6">
+  <div class="qwrap">
+    <div class="qtop"><span style="font-weight:700;color:#1e3a5f;font-size:.92rem">&#x1F4C8; Chap. 6 &ndash; Compte de r&eacute;sultat</span><div style="display:flex;align-items:center;gap:7px;font-size:.82rem;color:#718096">Temps : <div class="tc" id="tc6">40</div></div></div>
+    <div class="qprog"><div class="qpbar" id="pb6" style="width:0%"></div></div>
+    <div class="qmeta"><span id="qi6">Q 1/15</span><span id="qs6">0 pts</span></div>
+    <div id="qc6"></div>
+    <div class="qfoot"><span style="font-size:.8rem;color:#718096">Equipe : <strong id="qt6">&ndash;</strong></span><button class="btn btnp" id="bn6" onclick="nx6()" disabled>Suivant &rarr;</button></div>
+  </div>
+</div>
+
+<div class="sec" id="flash"><div id="flashC"></div></div>
+
+<div class="sec" id="sig">
+  <div class="card">
+    <h2>&#x1F522; D&eacute;fi SIG &ndash; Nautic Armor</h2>
+    <p style="font-size:.86rem;color:#718096;margin-bottom:1rem">A partir du compte de r&eacute;sultat ci-dessous, calculez les 5 SIG. Les formules ne sont pas affich&eacute;es &mdash; consultez l&rsquo;onglet Cours ou utilisez le bouton Indice (&ndash;5 pts).</p>
+    <div class="sigdata">
+      <strong>&#x1F4C4; Compte de r&eacute;sultat &ndash; Nautic Armor &ndash; Ann&eacute;e N</strong>
+      <div style="overflow-x:auto;margin-top:.8rem">
+        <table style="width:100%;border-collapse:collapse;font-size:.84rem">
+          <thead><tr style="background:#1e3a5f;color:white"><th style="padding:6px 10px;text-align:left">CHARGES</th><th style="padding:6px 10px;text-align:right">Montant (&euro;)</th><th style="padding:6px 10px;text-align:left">PRODUITS</th><th style="padding:6px 10px;text-align:right">Montant (&euro;)</th></tr></thead>
+          <tbody>
+            <tr style="background:#f7fafc"><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Achats de marchandises</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">645 000</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Ventes de marchandises</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">1 020 194</td></tr>
+            <tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Variation de stocks march.</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">8 200</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Production vendue</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">0</td></tr>
+            <tr style="background:#f7fafc"><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Consommations tiers</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">142 000</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Subventions d&rsquo;exploitation</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">0</td></tr>
+            <tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Charges de personnel</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">198 000</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Reprises sur d&eacute;pr&eacute;ciations</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">1 000</td></tr>
+            <tr style="background:#f7fafc"><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Imp&ocirc;ts et taxes</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">12 500</td><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Autres produits</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">500</td></tr>
+            <tr><td style="padding:6px 10px;border-bottom:1px solid #e2e8f0">Dotations aux amortissements</td><td style="padding:6px 10px;text-align:right;border-bottom:1px solid #e2e8f0">40 000</td><td style="padding:6px 10px"></td><td style="padding:6px 10px"></td></tr>
+            <tr style="background:#f7fafc"><td style="padding:6px 10px">Autres charges</td><td style="padding:6px 10px;text-align:right">15 122</td><td style="padding:6px 10px"></td><td style="padding:6px 10px"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <table class="sigtbl" style="margin-top:1.2rem">
+      <thead><tr><th>SIG &agrave; calculer</th><th>Votre r&eacute;ponse (&euro;)</th><th>Indice</th><th>V&eacute;rification</th></tr></thead>
+      <tbody id="sigBody"></tbody>
+    </table>
+    <div style="display:flex;gap:.7rem;margin-top:1.1rem;flex-wrap:wrap">
+      <button class="btn btnp" onclick="checkSIG()">&#x2705; V&eacute;rifier (r&eacute;v&egrave;le les formules)</button>
+      <button class="btn btns" onclick="resetSIG()">&#x21A9; Reset</button>
+      <div id="sigCorBtn"></div>
+    </div>
+    <div id="sigMsg" style="margin-top:.9rem"></div>
+  </div>
+</div>
+
+<div class="sec" id="verdict">
+  <div class="card">
+    <h2>&#x2696; Verdict Final &ndash; Analyse de Nautic Armor</h2>
+    <p style="font-size:.86rem;color:#718096;margin-bottom:1rem">R&eacute;digez votre analyse globale. L&rsquo;IA vous donne un feedback imm&eacute;diat.</p>
+    <div style="background:#f0f4f8;border-left:4px solid #2d6a9f;padding:1rem;border-radius:0 8px 8px 0;margin-bottom:1.2rem;font-size:.87rem;line-height:1.7">
+      <strong>&#x1F4CB; Rappel :</strong> R&eacute;f&eacute;rez-vous &agrave; vos calculs SIG et &agrave; vos r&eacute;ponses du D&eacute;fi SIG pour r&eacute;diger votre analyse.
+    </div>
+    <label style="font-weight:700;font-size:.9rem;color:#1e3a5f;display:block;margin-bottom:.5rem">Votre analyse (3 &agrave; 5 phrases minimum) :</label>
+    <textarea id="verdictText" rows="6" style="width:100%;border:2px solid #e2e8f0;border-radius:8px;padding:.9rem;font-size:.9rem;line-height:1.6;resize:vertical;margin-bottom:.7rem" placeholder="Exemple : L&rsquo;entreprise Nautic Armor pr&eacute;sente une situation pr&eacute;occupante. En effet, bien que la marge commerciale soit positive, le r&eacute;sultat d&rsquo;exploitation est n&eacute;gatif ce qui signifie que..."></textarea>
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1rem">
+      <button class="btn btnp" onclick="submitVerdict()" id="btnV">&#x1F4E4; Soumettre pour correction IA</button>
+      <button class="btn btns" onclick="document.getElementById('verdictText').value=''">&#x1F5D1; Effacer</button>
+    </div>
+    <div id="verdictRes"></div>
+  </div>
+  <div class="card">
+    <h2>&#x1F522; Interpr&eacute;tation des SIG</h2>
+    <p style="font-size:.86rem;color:#718096;margin-bottom:1rem">Pour chaque SIG, r&eacute;pondez aux deux questions. Le bouton Valider s&rsquo;active quand les deux sont coch&eacute;es.</p>
+    <div id="sigInterpGrid"></div>
+  </div>
+</div>
+
+<div class="sec" id="cassolaris">
+  <div class="card">
+    <h2>&#x1F3E2; Cas Entreprise &ndash; Solaris Distribution</h2>
+    <p style="font-size:.86rem;color:#718096;margin-bottom:1.2rem">Solaris Distribution est une entreprise de distribution de mat&eacute;riel solaire cr&eacute;&eacute;e en 2015 &agrave; Nantes. Elle emploie 22 salari&eacute;s. Analysez ses performances &agrave; partir des SIG ci-dessous.</p>
+    <div style="background:#fff8e1;border-left:4px solid #f6ad55;padding:1rem 1.2rem;border-radius:0 10px 10px 0;margin-bottom:1.5rem">
+      <strong>&#x1F4C4; SIG Solaris Distribution (&euro;)</strong>
+      <div style="overflow-x:auto;margin-top:.8rem">
+        <table style="width:100%;border-collapse:collapse;font-size:.85rem">
+          <thead><tr style="background:#1e3a5f;color:white"><th style="padding:7px 10px;text-align:left">Indicateurs</th><th style="padding:7px 10px;text-align:right">N</th><th style="padding:7px 10px;text-align:right">% CA</th><th style="padding:7px 10px;text-align:right">N&ndash;1</th><th style="padding:7px 10px;text-align:right">% CA</th></tr></thead>
+          <tbody>
+            <tr style="background:#f7fafc"><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0">Ventes de marchandises</td><td style="padding:7px 10px;text-align:right;border-bottom:1px solid #e2e8f0">920 450</td><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0"></td><td style="padding:7px 10px;text-align:right;border-bottom:1px solid #e2e8f0">885 320</td><td style="padding:7px 10px;border-bottom:1px solid #e2e8f0"></td></tr>
+            <tr style="background:#ebf8ff;font-weight:700"><td style="padding:7px 10px;border-bottom:2px solid #2d6a9f">MARGE COMMERCIALE</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">437 990</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">?</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">421 980</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">?</td></tr>
+            <tr style="background:#ebf8ff;font-weight:700"><td style="padding:7px 10px;border-bottom:2px solid #2d6a9f">VALEUR AJOUTEE</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">1 272 380</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">?</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">1 168 850</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">?</td></tr>
+            <tr style="background:#ebf8ff;font-weight:700"><td style="padding:7px 10px;border-bottom:2px solid #2d6a9f">EXCEDENT BRUT D&rsquo;EXPLOITATION</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">448 620</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">?</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">374 060</td><td style="padding:7px 10px;text-align:right;border-bottom:2px solid #2d6a9f">?</td></tr>
+            <tr style="background:#ebf8ff;font-weight:700"><td style="padding:7px 10px">RESULTAT D&rsquo;EXPLOITATION</td><td style="padding:7px 10px;text-align:right;color:#22543d">392 480</td><td style="padding:7px 10px;text-align:right">?</td><td style="padding:7px 10px;text-align:right">318 240</td><td style="padding:7px 10px;text-align:right">?</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:.8rem;color:#718096;margin-top:.6rem">Chiffre d&rsquo;affaires N = 3 540 830 &euro; &nbsp;|&nbsp; CA N&ndash;1 = 3 383 290 &euro;</p>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:1.2rem;flex-wrap:wrap">
+      <button class="btn btnp" onclick="showSolarisTab('calcul')" id="stab0">&#x1F4CA; 1. Calcul des taux</button>
+      <button class="btn btns" onclick="showSolarisTab('evolution')" id="stab1">&#x1F4C8; 2. Evolution N/N&ndash;1</button>
+      <button class="btn btns" onclick="showSolarisTab('analyse')" id="stab2">&#x270D; 3. Analyse globale (IA)</button>
+    </div>
+    <div id="solarisCalcul">
+      <h3 style="font-size:.95rem;font-weight:700;color:#1e3a5f;margin-bottom:1rem">Calculez les taux manquants pour l&rsquo;ann&eacute;e N :</h3>
+      <div id="solarisCalcGrid"></div>
+      <button class="btn btnp" onclick="checkSolarisCalc()" style="margin-top:1rem">&#x2705; V&eacute;rifier</button>
+      <div id="solarisCalcMsg" style="margin-top:.9rem"></div>
+    </div>
+    <div id="solarisEvolution" style="display:none">
+      <h3 style="font-size:.95rem;font-weight:700;color:#1e3a5f;margin-bottom:1rem">Calculez les taux d&rsquo;&eacute;volution entre N&ndash;1 et N :</h3>
+      <div id="solarisEvolGrid"></div>
+      <button class="btn btnp" onclick="checkSolarisEvol()" style="margin-top:1rem">&#x2705; V&eacute;rifier</button>
+      <div id="solarisEvolMsg" style="margin-top:.9rem"></div>
+    </div>
+    <div id="solarisAnalyse" style="display:none">
+      <h3 style="font-size:.95rem;font-weight:700;color:#1e3a5f;margin-bottom:1rem">R&eacute;digez votre analyse globale de Solaris Distribution :</h3>
+      <p style="font-size:.85rem;color:#718096;margin-bottom:.8rem">En vous appuyant sur les SIG et les taux calcul&eacute;s, analysez la performance de l&rsquo;entreprise (3 &agrave; 5 phrases).</p>
+      <textarea id="solarisText" rows="6" style="width:100%;border:2px solid #e2e8f0;border-radius:8px;padding:.9rem;font-size:.9rem;line-height:1.6;resize:vertical;margin-bottom:.7rem"></textarea>
+      <div style="display:flex;gap:.7rem;flex-wrap:wrap">
+        <button class="btn btnp" onclick="submitSolaris()" id="btnSolaris">&#x1F4E4; Correction IA</button>
+        <button class="btn btns" onclick="document.getElementById('solarisText').value=''">&#x1F5D1; Effacer</button>
+      </div>
+      <div id="solarisRes" style="margin-top:.9rem"></div>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="cours">
+  <div class="cours-nav">
+    <button class="active" id="cbtn0" onclick="showCours(0)">&#x1F4CA; Chapitre 5 &ndash; Le Bilan</button>
+    <button id="cbtn1" onclick="showCours(1)">&#x1F4C8; Chapitre 6 &ndash; Compte de r&eacute;sultat</button>
+  </div>
+  <div id="cours0">
+    <div class="card"><h2>&#x1F4CA; Chapitre 5 &ndash; V&eacute;rifier l&rsquo;&eacute;quilibre du bilan</h2>
+      <p style="font-size:.85rem;color:#718096">Consultez ce cours &agrave; tout moment. Il contient les notions essentielles du chapitre 5.</p></div>
+    <div class="card"><h2>1. Pr&eacute;sentation g&eacute;n&eacute;rale du bilan comptable</h2>
+      <div style="font-size:.88rem;line-height:1.8;color:#2d3748">
+        <p>Le <strong>bilan comptable</strong> est un document &eacute;tabli une fois par an, &agrave; la cl&ocirc;ture de l&rsquo;exercice comptable. Il pr&eacute;sente l&rsquo;image du patrimoine de l&rsquo;unit&eacute; commerciale &agrave; une date donn&eacute;e.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0">
+          <div style="background:#ebf8ff;border-radius:10px;padding:1rem;border-top:4px solid #2d6a9f">
+            <b style="color:#2d6a9f">ACTIF &ndash; Ce que poss&egrave;de l&rsquo;entreprise</b>
+            <p style="font-size:.83rem;margin-top:.5rem">Ensemble des biens et droits appartenant &agrave; l&rsquo;entreprise.</p>
+            <ul style="margin:.5rem 0 0 1rem;font-size:.82rem;line-height:1.8">
+              <li><strong>Actif immobilis&eacute;</strong> : biens durables (+1 an) &mdash; incorporels, corporels, financiers</li>
+              <li><strong>Actif circulant</strong> : biens &agrave; court terme &mdash; stocks, cr&eacute;ances, disponibilit&eacute;s</li>
+            </ul>
+          </div>
+          <div style="background:#f0fff4;border-radius:10px;padding:1rem;border-top:4px solid #48bb78">
+            <b style="color:#22543d">PASSIF &ndash; Comment c&rsquo;est financ&eacute;</b>
+            <p style="font-size:.83rem;margin-top:.5rem">Ensemble des ressources qui ont permis de financer l&rsquo;actif.</p>
+            <ul style="margin:.5rem 0 0 1rem;font-size:.82rem;line-height:1.8">
+              <li><strong>Capitaux propres</strong> : financement interne (capital + r&eacute;serves + r&eacute;sultat)</li>
+              <li><strong>Dettes financi&egrave;res</strong> : emprunts bancaires LT</li>
+              <li><strong>Dettes CT</strong> : fournisseurs, fiscales, sociales</li>
+            </ul>
+          </div>
+        </div>
+        <div style="background:#1e3a5f;color:white;border-radius:10px;padding:1rem;text-align:center">
+          <strong>Patrimoine net = Actif net &ndash; Total des dettes = Capitaux propres</strong>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h2>2. Les trois colonnes de l&rsquo;actif</h2>
+      <div style="font-size:.87rem;line-height:1.7">
+        <p>L&rsquo;actif pr&eacute;sente trois colonnes permettant de respecter les principes comptables :</p>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:.9rem">
+          <div style="background:#f7fafc;border-radius:8px;padding:.8rem;text-align:center;border-top:3px solid #2d6a9f"><b>BRUT</b><p style="font-size:.8rem;color:#718096;margin-top:4px">Valeur d&rsquo;origine du bien (co&ucirc;t historique)</p></div>
+          <div style="background:#f7fafc;border-radius:8px;padding:.8rem;text-align:center;border-top:3px solid #ed8936"><b>AMORT. &amp; DEPRECIATIONS</b><p style="font-size:.8rem;color:#718096;margin-top:4px">Perte de valeur cumul&eacute;e</p></div>
+          <div style="background:#f7fafc;border-radius:8px;padding:.8rem;text-align:center;border-top:3px solid #48bb78"><b>NET</b><p style="font-size:.8rem;color:#718096;margin-top:4px">Valeur r&eacute;elle = Brut &ndash; Amort.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h2>3. Les indicateurs du bilan fonctionnel</h2>
+      <div style="font-size:.87rem;line-height:1.7">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem">
+          <div style="background:#ebf8ff;border-radius:10px;padding:1rem;border-left:4px solid #2d6a9f">
+            <b style="color:#1e3a5f">FRNG &ndash; Fonds de Roulement Net Global</b>
+            <div style="background:white;border-radius:6px;padding:5px 9px;font-size:.83rem;font-family:monospace;margin:.5rem 0">Ressources stables &ndash; Emplois stables</div>
+            <p style="font-size:.82rem;color:#718096">Mesure si les investissements LT sont financ&eacute;s par des ressources durables. Si positif = bonne structure.</p>
+          </div>
+          <div style="background:#f0fff4;border-radius:10px;padding:1rem;border-left:4px solid #48bb78">
+            <b style="color:#1e3a5f">BFR &ndash; Besoin en Fonds de Roulement</b>
+            <div style="background:white;border-radius:6px;padding:5px 9px;font-size:.83rem;font-family:monospace;margin:.5rem 0">Actif circulant exploit. &ndash; Passif circulant exploit.</div>
+            <p style="font-size:.82rem;color:#718096">Besoin de financement li&eacute; au cycle d&rsquo;exploitation. Peut &ecirc;tre positif (besoin) ou n&eacute;gatif (ressource).</p>
+          </div>
+          <div style="background:#faf5ff;border-radius:10px;padding:1rem;border-left:4px solid #9f7aea">
+            <b style="color:#1e3a5f">Tr&eacute;sorerie nette</b>
+            <div style="background:white;border-radius:6px;padding:5px 9px;font-size:.83rem;font-family:monospace;margin:.5rem 0">FRNG &ndash; BFR</div>
+            <p style="font-size:.82rem;color:#718096">Si positive = l&rsquo;entreprise est &agrave; l&rsquo;aise. Si n&eacute;gative = recours au d&eacute;couvert bancaire.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="cours1" style="display:none">
+    <div class="card"><h2>&#x1F4C8; Chapitre 6 &ndash; Analyser et exploiter le compte de r&eacute;sultat</h2>
+      <p style="font-size:.85rem;color:#718096">Consultez ce cours &agrave; tout moment. Il contient les notions essentielles du chapitre 6.</p></div>
+    <div class="card"><h2>1. Lire un compte de r&eacute;sultat</h2>
+      <div style="font-size:.88rem;line-height:1.8;color:#2d3748">
+        <p>Le <strong>compte de r&eacute;sultat</strong> regroupe toutes les charges et tous les produits d&rsquo;un exercice comptable (12 mois).</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0">
+          <div style="background:#fff5f5;border-radius:8px;padding:.8rem;border-left:4px solid #e53e3e"><strong style="color:#c53030">CHARGES (gauche)</strong><p style="font-size:.82rem;margin-top:4px">Appauvrissements &mdash; achats, salaires, loyers, amortissements</p></div>
+          <div style="background:#f0fff4;border-radius:8px;padding:.8rem;border-left:4px solid #48bb78"><strong style="color:#22543d">PRODUITS (droite)</strong><p style="font-size:.82rem;margin-top:4px">Enrichissements &mdash; ventes, subventions, reprises</p></div>
+        </div>
+        <div style="background:#1e3a5f;color:white;border-radius:10px;padding:1rem;text-align:center;margin:.8rem 0">
+          <strong>R&eacute;sultat = Total produits &ndash; Total charges</strong><br>
+          <span style="font-size:.82rem;opacity:.85">Produits &gt; Charges &rarr; B&eacute;n&eacute;fice &nbsp;|&nbsp; Charges &gt; Produits &rarr; Perte</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:.9rem">
+          <div style="background:#ebf8ff;border-radius:8px;padding:.8rem"><b style="color:#2d6a9f">Exploitation</b><p style="font-size:.8rem;margin-top:3px">Activit&eacute; courante : achats, salaires, ventes&hellip;</p></div>
+          <div style="background:#f3e8ff;border-radius:8px;padding:.8rem"><b style="color:#6a1b9a">Financier</b><p style="font-size:.8rem;margin-top:3px">Int&eacute;r&ecirc;ts d&rsquo;emprunts, revenus de placements&hellip;</p></div>
+          <div style="background:#fff5f5;border-radius:8px;padding:.8rem"><b style="color:#c62828">Exceptionnel</b><p style="font-size:.8rem;margin-top:3px">Hors activit&eacute; courante : amendes, cessions&hellip;</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h2>2. Les Soldes Interm&eacute;diaires de Gestion (SIG)</h2>
+      <p style="font-size:.85rem;color:#718096;margin-bottom:.9rem">Les SIG sont calcul&eacute;s <strong>en cascade</strong> &agrave; partir du compte de r&eacute;sultat. Chaque charge ou produit n&rsquo;est utilis&eacute; qu&rsquo;une seule fois.</p>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:.84rem">
+          <thead><tr style="background:#1e3a5f;color:white"><th style="padding:8px 12px;text-align:left">SIG</th><th style="padding:8px 12px;text-align:left">Formule</th><th style="padding:8px 12px;text-align:left">Ce que ca mesure</th></tr></thead>
+          <tbody>
+            <tr style="background:#ebf8ff"><td style="padding:8px 12px;font-weight:700;border-bottom:1px solid #e2e8f0">Marge commerciale</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Ventes &ndash; (Achats + Variation stocks)</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Performance commerciale brute</td></tr>
+            <tr><td style="padding:8px 12px;font-weight:700;border-bottom:1px solid #e2e8f0">Production de l&rsquo;exercice</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Production vendue + stock&eacute;e + immobilis&eacute;e</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Volume de production total</td></tr>
+            <tr style="background:#ebf8ff"><td style="padding:8px 12px;font-weight:700;border-bottom:1px solid #e2e8f0">Valeur Ajout&eacute;e</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0">MC + Production &ndash; Consommations tiers</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Richesse cr&eacute;&eacute;e par l&rsquo;entreprise</td></tr>
+            <tr><td style="padding:8px 12px;font-weight:700;border-bottom:1px solid #e2e8f0">EBE</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0">VA + Subventions &ndash; Imp&ocirc;ts &ndash; Ch. personnel</td><td style="padding:8px 12px;border-bottom:1px solid #e2e8f0">Performance op&eacute;rationnelle brute</td></tr>
+            <tr style="background:#ebf8ff"><td style="padding:8px 12px;font-weight:700">R&eacute;sultat d&rsquo;exploitation</td><td style="padding:8px 12px">EBE + Reprises + Autres produits &ndash; Dot. amort. &ndash; Autres charges</td><td style="padding:8px 12px">Rentabilit&eacute; de l&rsquo;activit&eacute; courante</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card"><h2>3. La marge commerciale</h2>
+      <div style="font-size:.87rem;line-height:1.7">
+        <div style="background:#1e3a5f;color:white;border-radius:10px;padding:1rem;text-align:center;margin:.8rem 0">
+          <strong>MC = Ventes de marchandises &ndash; Co&ucirc;t d&rsquo;achat des marchandises vendues</strong><br>
+          <span style="font-size:.8rem;opacity:.85">Co&ucirc;t d&rsquo;achat = Achats de marchandises + Variation de stocks de marchandises</span>
+        </div>
+        <div style="background:#f0f4f8;border-radius:10px;padding:1rem;margin:.8rem 0">
+          <strong>Exemple :</strong> Ventes 500 000 &euro; | Achats 300 000 &euro; | Stocks &ndash;10 000 &euro;<br>
+          Co&ucirc;t d&rsquo;achat = 300 000 &ndash; 10 000 = 290 000 &euro;<br>
+          <span style="color:#22543d;font-weight:700">MC = 500 000 &ndash; 290 000 = 210 000 &euro;</span>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h2>4. Les ratios d&rsquo;analyse</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;font-size:.85rem">
+        <div style="background:#f7fafc;border-radius:10px;padding:1rem;border-left:4px solid #2d6a9f"><b>Taux de marge commerciale</b><div style="font-family:monospace;font-size:.8rem;background:white;border-radius:6px;padding:4px 8px;margin:.4rem 0">MC / Ventes x 100</div><p style="font-size:.79rem;color:#718096">Rentabilit&eacute; sur les ventes</p></div>
+        <div style="background:#f7fafc;border-radius:10px;padding:1rem;border-left:4px solid #48bb78"><b>Taux de marge nette</b><div style="font-family:monospace;font-size:.8rem;background:white;border-radius:6px;padding:4px 8px;margin:.4rem 0">RE / CA x 100</div><p style="font-size:.79rem;color:#718096">Part du CA qui devient r&eacute;sultat</p></div>
+        <div style="background:#f7fafc;border-radius:10px;padding:1rem;border-left:4px solid #9f7aea"><b>Taux d&rsquo;int&eacute;gration</b><div style="font-family:monospace;font-size:.8rem;background:white;border-radius:6px;padding:4px 8px;margin:.4rem 0">VA / CA x 100</div><p style="font-size:.79rem;color:#718096">Contribution &agrave; la cr&eacute;ation de valeur</p></div>
+        <div style="background:#f7fafc;border-radius:10px;padding:1rem;border-left:4px solid #ed8936"><b>Taux de marge brute (EBE)</b><div style="font-family:monospace;font-size:.8rem;background:white;border-radius:6px;padding:4px 8px;margin:.4rem 0">EBE / CA x 100</div><p style="font-size:.79rem;color:#718096">Performance op&eacute;rationnelle</p></div>
+      </div>
+      <div style="background:#fffaf0;border-left:4px solid #f6ad55;padding:.9rem 1rem;border-radius:0 8px 8px 0;margin-top:1rem;font-size:.84rem">
+        <strong>Comment interpr&eacute;ter un ratio ?</strong> Comparez-le toujours &agrave; l&rsquo;ann&eacute;e pr&eacute;c&eacute;dente et aux concurrents du secteur.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec" id="glos">
+  <div class="card">
+    <h2>&#x1F4DA; Glossaire &ndash; Cliquez pour r&eacute;v&eacute;ler</h2>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:1rem">
+      <button class="btn btns" style="font-size:.8rem;padding:4px 11px" onclick="fG('all')">Tous</button>
+      <button class="btn btns" style="font-size:.8rem;padding:4px 11px" onclick="fG('bilan')">&#x1F4CA; Bilan</button>
+      <button class="btn btns" style="font-size:.8rem;padding:4px 11px" onclick="fG('cr')">&#x1F4C8; C.R.</button>
+      <button class="btn btns" style="font-size:.8rem;padding:4px 11px" onclick="fG('sig')">&#x1F522; SIG</button>
+    </div>
+    <div class="ggrid" id="glosGrid"></div>
+  </div>
+</div>
+
+<div class="sec" id="scores">
+  <div class="card"><h2>&#x1F3C6; Classement</h2>
+    <table class="stbl"><thead><tr><th>Rang</th><th>Equipe</th><th>Bilan</th><th>C.R.</th><th>SIG</th><th>Bonus</th><th>Total</th></tr></thead><tbody id="scoreTbody"></tbody></table>
+    <div style="margin-top:1rem;text-align:center"><button class="btn btns" onclick="renderScores()">&#x1F504; Actualiser</button></div>
+  </div>
+  <div class="card"><h2>&#x1F4CA; Progression</h2><div id="progBars"></div></div>
+</div>
+
+<div class="sec" id="teacher">
+  <div class="tpanel">
+    <h2>&#x1F527; Panneau Formateur</h2>
+    <p style="font-size:.85rem;color:#718096;margin:.3rem 0 1.2rem">Ajoutez des points bonus et acc&eacute;dez au corrig&eacute; complet.</p>
+    <div class="mgrid2" id="manualGrid"></div>
+    <div style="display:flex;gap:.7rem;margin-top:1rem;flex-wrap:wrap">
+      <button class="btn btnt" onclick="applyBonus()">&#x2705; Appliquer</button>
+      <button class="btn btns" onclick="resetAll()">&#x1F5D1; R&eacute;initialiser tout</button>
+    </div>
+  </div>
+  <div class="card"><h2>&#x1F511; Codes &eacute;quipes</h2><div id="codesDisplay"></div></div>
+  <div class="card"><h2>&#x1F4CB; Corrig&eacute; SIG</h2><div id="sigCorFull"></div></div>
+</div>
+
+</div></div>
+
+<script>
+var TPIN="3863";
+var TPINS={Alpha:"1043",Bravo:"3218",Charlie:"1960",Delta:"0133",Echo:"8908"};
+var EMO={Alpha:"&#x1F981;",Bravo:"&#x1F98A;",Charlie:"&#x1F43A;",Delta:"&#x1F985;",Echo:"&#x1F42C;"};
+var COL={Alpha:"#2d6a9f",Bravo:"#2e7d32",Charlie:"#6a1b9a",Delta:"#e65100",Echo:"#c62828"};
+var AKEY="VOTRE_CLE_API_ICI"; // Remplacez par votre cle API Anthropic
+
+var isT=false,team="Alpha";
+var sc={Alpha:{q5:0,q6:0,sig:0,bonus:0},Bravo:{q5:0,q6:0,sig:0,bonus:0},Charlie:{q5:0,q6:0,sig:0,bonus:0},Delta:{q5:0,q6:0,sig:0,bonus:0},Echo:{q5:0,q6:0,sig:0,bonus:0}};
+
+function goStudent(){
+  document.getElementById("lock").style.display="none";
+  document.getElementById("tscr").style.display="flex";
+  buildTGrid();
+}
+function showPin(){
+  document.getElementById("btnEtu").style.display="none";
+  document.getElementById("btnForm").style.display="none";
+  document.getElementById("pzone").style.display="block";
+  setTimeout(function(){document.getElementById("pinIn").focus();},100);
+}
+function hidePin(){
+  document.getElementById("pzone").style.display="none";
+  document.getElementById("btnEtu").style.display="block";
+  document.getElementById("btnForm").style.display="block";
+  document.getElementById("pinIn").value="";
+  document.getElementById("perr").style.display="none";
+}
+function tryPin(){
+  var v=document.getElementById("pinIn").value;
+  if(v===TPIN){
+    isT=true;team="Formateur";
+    if(AKEY==="VOTRE_CLE_API_ICI"){
+      var k=prompt("Entrez votre cle API Anthropic pour activer la correction IA :\n(laissez vide pour ignorer)");
+      if(k&&k.trim()!=="")AKEY=k.trim();
+    }
+    document.getElementById("lock").style.display="none";launch();
+  }
+  else{document.getElementById("perr").style.display="block";document.getElementById("pinIn").value="";document.getElementById("pinIn").focus();}
+}
+
+var pTeam="";
+function buildTGrid(){
+  var grid=document.getElementById("tgrid");grid.innerHTML="";
+  Object.keys(TPINS).forEach(function(t){
+    var btn=document.createElement("button");
+    btn.className="tbtn";btn.id="tb-"+t;btn.innerHTML=t;
+    (function(n){btn.addEventListener("click",function(){pickTeam(n);});})(t);
+    grid.appendChild(btn);
+  });
+}
+function pickTeam(t){
+  pTeam=t;
+  document.querySelectorAll(".tbtn").forEach(function(b){b.classList.remove("chosen");});
+  document.getElementById("tb-"+t).classList.add("chosen");
+  document.getElementById("chosenName").textContent=t;
+  document.getElementById("tpzone").style.display="flex";
+  document.getElementById("tpinIn").value="";
+  document.getElementById("tperr").style.display="none";
+  setTimeout(function(){document.getElementById("tpinIn").focus();},100);
+}
+function backTeam(){document.getElementById("tpzone").style.display="none";pTeam="";}
+function valTeam(){
+  var v=document.getElementById("tpinIn").value;
+  if(v===TPINS[pTeam]){team=pTeam;document.getElementById("tscr").style.display="none";launch();}
+  else{document.getElementById("tperr").style.display="block";document.getElementById("tpinIn").value="";}
+}
+
+function launch(){
+  document.getElementById("app").style.display="block";
+  var mb=document.getElementById("mbadge");
+  if(isT){mb.textContent="Formateur";mb.className="mbadge t";document.getElementById("tab11").style.display="block";document.getElementById("tdisp").textContent="Formateur";}
+  else{mb.textContent="Etudiant";mb.className="mbadge s";document.getElementById("tdisp").textContent=team;}
+  updScore();initTL();initGlos();initSIG();initTeacher();lq5();lq6();
+}
+
+function goSec(id,idx){
+  document.querySelectorAll(".sec").forEach(function(s){s.classList.remove("active");});
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
+  document.getElementById(id).classList.add("active");
+  document.getElementById("tab"+idx).classList.add("active");
+  if(id==="scores")renderScores();
+  if(id==="verdict")initSigInterp();
+  if(id==="cassolaris")initSolarisTabs();
+  if(id==="flash"){fi=0;fv=15;renderFlash();}
+}
+
+function showCours(n){
+  document.getElementById("cours0").style.display=n===0?"block":"none";
+  document.getElementById("cours1").style.display=n===1?"block":"none";
+  document.getElementById("cbtn0").className=n===0?"active":"";
+  document.getElementById("cbtn1").className=n===1?"active":"";
+}
+
+var TL=[
+  {t:"0:00-1:00",title:"Cours magistral - Chapitre 6",desc:"Le formateur presente le chapitre 6. Les etudiants prennent des notes.",col:"#2d6a9f"},
+  {t:"1:00-1:05",title:"Surprise ! Constitution des equipes",desc:"Le formateur projette le QR code et les codes equipes. Les 2 classes se melangent.",col:"#48bb78"},
+  {t:"1:05-1:25",title:"Acte 1 - Quiz Bilan (Chap. 5)",desc:"15 questions chronometrees en equipe.",col:"#2d6a9f"},
+  {t:"1:25-1:35",title:"Defi Flash n1",desc:"Question projetee. Premiere equipe correcte = 50 pts.",col:"#9f7aea"},
+  {t:"1:35-2:00",title:"Acte 2 - Quiz Compte de resultat (Chap. 6)",desc:"15 questions. Le cours est tout frais !",col:"#ed8936"},
+  {t:"2:00-2:05",title:"Defi Flash n2 + Pause",desc:"Question flash puis 5 min de pause.",col:"#9f7aea"},
+  {t:"2:05-2:35",title:"Acte 3 - Defi SIG + Cas Solaris",desc:"Calcul des SIG de Nautic Armor puis analyse de Solaris.",col:"#9f7aea"},
+  {t:"2:35-2:55",title:"Verdict Final",desc:"Chaque equipe redige et soumet son analyse. Correction IA en direct.",col:"#e53e3e"},
+  {t:"2:55-3:00",title:"Remise des prix",desc:"Classement final.",col:"#d69e2e"}
+];
+
+var Q5=[
+  {q:"Le bilan comptable est etabli :",opts:["Chaque mois","A la cloture de l exercice (1 fois/an)","Chaque trimestre","A la demande du dirigeant"],ans:1,exp:"Le bilan est etabli une fois par an, a la date de cloture de l exercice comptable de 12 mois."},
+  {q:"Que represente l ACTIF du bilan ?",opts:["Les dettes de l entreprise","L ensemble des biens et droits possedes","Les ressources qui financent l entreprise","Le resultat de l exercice"],ans:1,exp:"L actif regroupe tous les biens et droits que possede l entreprise : machines, stocks, creances clients, argent en banque."},
+  {q:"Un fonds de commerce est classe dans :",opts:["L actif circulant","Les immobilisations corporelles","Les immobilisations incorporelles","Les disponibilites"],ans:2,exp:"Le fonds de commerce est un bien immateriel. Il est classe dans les immobilisations incorporelles, avec les brevets, les marques et les logiciels."},
+  {ctx:"Capital social 50 000 euros | Reserves 9 200 euros | Resultat 65 530 euros",q:"Quel est le montant des capitaux propres ?",opts:["50 000 euros","59 200 euros","124 730 euros","65 530 euros"],ans:2,exp:"Capitaux propres = Capital social + Reserves + Resultat = 50 000 + 9 200 + 65 530 = 124 730 euros"},
+  {q:"Le FRNG se calcule ainsi :",opts:["Actif circulant moins Passif circulant","Ressources stables moins Emplois stables","Capitaux propres moins Dettes","Actif total moins Passif total"],ans:1,exp:"Le Fonds de Roulement Net Global = Ressources stables moins Emplois stables. Il mesure si les investissements long terme sont finances par des ressources durables."},
+  {q:"Les creances clients appartiennent a :",opts:["L actif immobilise","L actif circulant","Le passif","Les capitaux propres"],ans:1,exp:"Les creances clients sont des sommes dues par les clients suite a des ventes non encore encaissees. Elles font partie de l actif circulant."},
+  {q:"La tresorerie nette est :",opts:["FRNG + BFR","FRNG moins BFR","BFR moins FRNG","Actif moins Passif"],ans:1,exp:"Tresorerie nette = FRNG moins BFR. Si positive, l entreprise dispose de liquidites suffisantes. Si negative, elle doit trouver des financements a court terme."},
+  {ctx:"Actif net 308 430 euros | Dettes financieres 113 500 euros | Dettes fournisseurs 62 800 euros | Autres dettes 7 400 euros",q:"Quel est le patrimoine net ?",opts:["308 430 euros","183 700 euros","124 730 euros","113 500 euros"],ans:2,exp:"Patrimoine net = Actif net moins Total des dettes = 308 430 moins (113 500 + 62 800 + 7 400) = 124 730 euros"},
+  {q:"L amortissement d un bien correspond a :",opts:["Une dette envers un fournisseur","La constatation de la perte de valeur progressive d un bien","Un produit exceptionnel","Une creance client"],ans:1,exp:"L amortissement constate la perte de valeur progressive et irreversible d un bien. C est une charge calculee : elle reduit le resultat mais ne donne lieu a aucun decaissement."},
+  {q:"Les Valeurs Mobilieres de Placement (VMP) appartiennent a :",opts:["L actif immobilise financier","L actif circulant","Le passif","Les capitaux propres"],ans:1,exp:"Les Valeurs Mobilieres de Placement sont des placements financiers a court terme facilement convertibles en liquidites. Elles font partie de l actif circulant."},
+  {q:"Le BFR est positif quand :",opts:["L actif circulant exploitation est superieur au passif circulant exploitation","Le passif circulant est superieur a l actif circulant","Les dettes fournisseurs depassent les creances clients","La tresorerie est negative"],ans:0,exp:"Le Besoin en Fonds de Roulement est positif quand l actif circulant d exploitation depasse le passif circulant d exploitation. L entreprise doit financer un besoin lie a son cycle."},
+  {q:"Les dettes fournisseurs sont classees :",opts:["Dans l actif immobilise","Dans l actif circulant","Dans les capitaux propres","Dans les dettes a court terme du passif"],ans:3,exp:"Les dettes fournisseurs representent les factures non encore reglees. Elles sont classees dans le passif du bilan, dans les dettes a court terme."},
+  {ctx:"FRNG = 50 000 euros | BFR = 70 000 euros",q:"La tresorerie nette est :",opts:["Positive de 20 000 euros","Negative de 20 000 euros","Nulle","Positive de 120 000 euros"],ans:1,exp:"Tresorerie nette = FRNG moins BFR = 50 000 moins 70 000 = moins 20 000 euros. La tresorerie est negative : recours au decouverts bancaire necessaire."},
+  {q:"Les reserves dans les capitaux propres representent :",opts:["Des dettes envers les banques","Des benefices des exercices precedents non distribues","Des subventions recues","Des emprunts long terme"],ans:1,exp:"Les reserves sont des benefices realises lors des exercices precedents que l entreprise a conserves. Elles renforcent les capitaux propres et la solidite financiere."},
+  {q:"Un bien est classe en actif immobilise si :",opts:["Il est destine a etre vendu dans l annee","Il sera consomme dans le cycle d exploitation","Il est destine a rester durablement dans l entreprise (plus d un an)","Il s agit d une creance client"],ans:2,exp:"Un bien est classe en actif immobilise s il est destine a rester durablement dans l entreprise, c est-a-dire plus d un an : machines, vehicules, batiments, logiciels."},
+  {q:"Le resultat de l exercice est inscrit dans :",opts:["L actif circulant","Les dettes financieres","Les capitaux propres","Les charges exceptionnelles"],ans:2,exp:"Le resultat de l exercice (benefice ou perte) est inscrit dans les capitaux propres au passif du bilan. Il vient s ajouter au capital et aux reserves."},
+  {q:"Les disponibilites dans le bilan representent :",opts:["Les stocks de marchandises","Les creances sur les clients","L argent immediatement disponible en banque ou en caisse","Les emprunts bancaires"],ans:2,exp:"Les disponibilites representent les liquidites immediatement disponibles : solde positif du compte bancaire et argent en caisse. Elles font partie de l actif circulant."},
+  {ctx:"Actif brut 267 600 euros | Amortissements 71 500 euros",q:"Quel est l actif net ?",opts:["267 600 euros","71 500 euros","196 100 euros","339 100 euros"],ans:2,exp:"Actif net = Actif brut moins Amortissements et depreciations = 267 600 moins 71 500 = 196 100 euros. La colonne Net represente la valeur reelle du bien apres prise en compte de son usure."},
+  {q:"Une depreciation de stock signifie :",opts:["Le stock a augmente de valeur","Le stock a perdu de la valeur de facon incertaine ou reversible","Le stock a ete vendu","Le stock est en rupture"],ans:1,exp:"Une depreciation de stock constate une perte de valeur incertaine ou reversible. Exemple : des produits demodés ou deteriorés. A la difference de l amortissement, la depreciation peut etre annulee si la valeur remonte."}
+];
+
+var Q6=[
+  {q:"Le compte de resultat regroupe :",opts:["Les biens et les dettes","Les charges et les produits de l exercice","Les actifs et les passifs","Les encaissements et decaissements"],ans:1,exp:"Le compte de resultat liste toutes les charges (depenses qui appauvrissent) et tous les produits (recettes qui enrichissent) sur 12 mois."},
+  {q:"Si Produits superieur a Charges, le resultat est :",opts:["Une perte","Un benefice","Nul","Non calculable"],ans:1,exp:"Quand le total des produits est superieur au total des charges, l entreprise a gagne plus qu elle n a depense : c est un benefice."},
+  {q:"Les salaires des vendeurs sont :",opts:["Des charges financieres","Des charges exceptionnelles","Des charges d exploitation","Des produits d exploitation"],ans:2,exp:"Les salaires font partie des charges d exploitation car ils sont lies a l activite courante et quotidienne de l entreprise."},
+  {ctx:"Ventes 834 532 euros | Achats 274 123 euros | Variation stocks moins 3 000 euros",q:"Quelle est la marge commerciale ?",opts:["557 409 euros","563 409 euros","560 409 euros","834 532 euros"],ans:1,hint:"Marge commerciale = Ventes moins (Achats + Variation de stocks)",exp:"Marge commerciale = Ventes moins Cout d achat = 834 532 moins (274 123 + (moins 3 000)) = 834 532 moins 271 123 = 563 409 euros"},
+  {q:"La Valeur Ajoutee represente :",opts:["Le benefice net","La richesse creee apres deduction des consommations externes","Le chiffre d affaires","Les charges de personnel"],ans:1,exp:"La Valeur Ajoutee = Marge commerciale + Production moins Consommations tiers. Elle mesure la richesse reellement creee par l entreprise."},
+  {q:"L EBE est :",opts:["VA + Subventions moins Impots moins Charges personnel","CA moins Charges totales","Resultat net + Amortissements","Marge commerciale moins Achats"],ans:0,exp:"L Excedent Brut d Exploitation = Valeur Ajoutee + Subventions d exploitation moins Impots et taxes moins Charges de personnel."},
+  {ctx:"Nautic Armor : CA N = 1 020 194 euros | CA N-1 = 1 030 387 euros",q:"Taux d evolution du CA :",opts:["+0,99 %","-0,99 %","+10 %","-10 %"],ans:1,hint:"Taux d evolution = (Valeur N moins Valeur N-1) divise par Valeur N-1 fois 100",exp:"Taux d evolution = (1 020 194 moins 1 030 387) divise par 1 030 387 fois 100 = moins 0,99 %. Legere baisse."},
+  {q:"Le taux de marge nette se calcule :",opts:["EBE divise CA","Marge commerciale divise CA","Resultat d exploitation divise CA","VA divise CA"],ans:2,exp:"Le taux de marge nette = Resultat d exploitation divise par Chiffre d affaires fois 100. Il indique quelle part du CA devient du resultat."},
+  {q:"Le taux d integration indique :",opts:["La part du CA qui devient benefice","La contribution de l entreprise a la creation de valeur","Le ratio charges de personnel","La rentabilite financiere"],ans:1,exp:"Le taux d integration = Valeur Ajoutee divise CA fois 100. Plus il est eleve, plus l entreprise realise elle-meme les etapes de production."},
+  {ctx:"Adeladys EBE = 438 335 euros, taux 11,5%. Beranger 10,3% | Bleu Blanc 10,8%",q:"Le taux de marge brute d Adeladys est :",opts:["Inferieur aux concurrents","Superieur aux concurrents","Identique aux concurrents","Non comparable"],ans:1,hint:"Taux de marge brute = EBE divise CA fois 100",exp:"11,5% superieur a Beranger 10,3% et Maison Bleu Blanc 10,8%. Performance operationnelle superieure."},
+  {q:"La production stockee correspond a :",opts:["Des produits vendus et livres","L augmentation des stocks de produits finis","Des achats de matieres premieres","Des charges de personnel"],ans:1,exp:"La production stockee correspond a l augmentation des stocks de produits finis et en-cours fabriques par l entreprise. Elle fait partie de la production de l exercice."},
+  {q:"Les consommations en provenance de tiers correspondent a :",opts:["Les salaires verses aux employes","Les achats externes utilises aupres de fournisseurs","Les dotations aux amortissements","Les impots sur les benefices"],ans:1,exp:"Les consommations en provenance de tiers regroupent tous les achats de biens et services aupres de fournisseurs exterieurs. Elles sont deduites de la production pour calculer la Valeur Ajoutee."},
+  {ctx:"Lumino : Marge commerciale 180 000 euros | Production 420 000 euros | Consommations tiers 250 000 euros",q:"Quelle est la Valeur Ajoutee de Lumino ?",opts:["350 000 euros","600 000 euros","170 000 euros","430 000 euros"],ans:0,hint:"Valeur Ajoutee = Marge commerciale + Production de l exercice moins Consommations en provenance de tiers",exp:"VA = 180 000 + 420 000 moins 250 000 = 350 000 euros"},
+  {ctx:"Lumino : VA 350 000 euros | Subventions 5 000 euros | Impots 8 000 euros | Ch. personnel 210 000 euros",q:"Quel est l EBE de Lumino ?",opts:["137 000 euros","563 000 euros","345 000 euros","215 000 euros"],ans:0,hint:"EBE = Valeur Ajoutee + Subventions d exploitation moins Impots et taxes moins Charges de personnel",exp:"EBE = 350 000 + 5 000 moins 8 000 moins 210 000 = 137 000 euros"},
+  {q:"Un resultat financier negatif signifie :",opts:["L entreprise a beaucoup de placements rentables","Les charges financieres depassent les produits financiers","L entreprise n a pas d emprunts","Le resultat d exploitation est positif"],ans:1,exp:"Un resultat financier negatif signifie que les charges financieres (interets sur emprunts) sont superieures aux produits financiers (revenus de placements)."},
+  {q:"La TVA est-elle une charge pour l entreprise ?",opts:["Oui, c est une charge d exploitation","Non, elle est neutre car recuperee sur les achats et reversee sur les ventes","Oui, elle est inscrite dans les charges financieres","Non, elle n existe pas en comptabilite"],ans:1,exp:"La TVA est neutre pour l entreprise : elle recupere la TVA payee sur ses achats et reverse la TVA collectee sur ses ventes a l Etat. C est pourquoi tous les montants du compte de resultat sont hors taxes."},
+  {q:"Les dotations aux amortissements sont classees dans :",opts:["Les charges financieres","Les produits d exploitation","Les charges d exploitation","Les charges exceptionnelles"],ans:2,exp:"Les dotations aux amortissements sont des charges d exploitation calculees. Elles constatent la depreciation des biens durables et n impliquent aucun decaissement d argent."},
+  {ctx:"Entreprise Amons : CA N = 850 000 euros | RE N = 76 500 euros",q:"Quel est le taux de marge nette d Amons ?",opts:["11,1 %","9 %","8,5 %","12 %"],ans:1,hint:"Taux de marge nette = Resultat d exploitation divise par Chiffre d affaires fois 100",exp:"Taux de marge nette = RE / CA x 100 = 76 500 / 850 000 x 100 = 9 %. Pour 100 euros de CA, l entreprise degage 9 euros de resultat d exploitation."},
+  {q:"Le resultat courant avant impots est :",opts:["Le resultat d exploitation uniquement","La somme du resultat d exploitation et du resultat financier","Le resultat net apres impots","Le resultat exceptionnel"],ans:1,exp:"Le resultat courant avant impots = Resultat d exploitation + Resultat financier. Il mesure la performance de l entreprise sur ses activites regulieres, avant les elements exceptionnels et les impots."},
+  {q:"Que signifie un EBE negatif ?",opts:["L entreprise est tres rentable","L activite courante ne degage pas suffisamment de ressources pour couvrir salaires et impots","L entreprise a beaucoup d emprunts","Le chiffre d affaires est en hausse"],ans:1,exp:"Un EBE negatif signifie que la Valeur Ajoutee est insuffisante pour couvrir les charges de personnel et les impots. C est un signal d alerte grave sur la viabilite de l activite."},
+  {q:"Le taux d integration est plus eleve quand :",opts:["L entreprise sous-traite beaucoup","L entreprise realise elle-meme la plupart des etapes de production","Le chiffre d affaires est en baisse","Les charges de personnel sont faibles"],ans:1,exp:"Un taux d integration eleve signifie que l entreprise cree elle-meme une grande part de la valeur sans faire appel a des sous-traitants exterieurs. Cela indique une forte integration verticale."}
+];
+
+var SIGD=[
+  {name:"Marge commerciale",formula:"Ventes de marchandises moins (Achats + Variation stocks)",val:366994},
+  {name:"Production de l exercice",formula:"Production vendue + Production stockee + Production immobilisee",val:0},
+  {name:"Valeur Ajoutee",formula:"Marge commerciale + Production moins Consommations en provenance de tiers",val:224994},
+  {name:"EBE (Excedent Brut d Exploitation)",formula:"Valeur Ajoutee + Subventions moins Impots et taxes moins Charges de personnel",val:14494},
+  {name:"Resultat d exploitation",formula:"EBE + Reprises + Autres produits moins Dotations aux amortissements moins Autres charges",val:-39128}
+];
+
+var FQ=[
+  {q:"Difference entre actif immobilise et actif circulant ?",opts:["Immobilise superieur a 1 an, circulant inferieur a 1 an","Immobilise est corporel, circulant incorporel","Immobilise est au passif","Aucune difference"],ans:0,exp:"L actif immobilise regroupe les biens durables plus d un an. L actif circulant regroupe les biens qui se renouvellent rapidement dans le cycle d exploitation."},
+  {q:"Un resultat d exploitation negatif signifie :",opts:["L entreprise est rentable","L activite courante genere des pertes","L entreprise a beaucoup de dettes","Le CA est tres eleve"],ans:1,exp:"Quand le resultat d exploitation est negatif, les charges liees a l activite courante depassent les produits d exploitation : perte sur l activite principale."},
+  {q:"La marge commerciale est cle pour :",opts:["Les entreprises industrielles","Les entreprises de services","Les entreprises commerciales","Toutes sans distinction"],ans:2,exp:"La marge commerciale est l indicateur le plus important pour une entreprise commerciale. Elle represente la difference entre le prix de vente et le cout d achat des marchandises."},
+  {q:"FRNG superieur a BFR, la tresorerie est :",opts:["Negative","Positive","Nulle","Non calculable"],ans:1,exp:"Tresorerie nette = FRNG moins BFR. Si FRNG superieur a BFR, la tresorerie est positive : l entreprise dispose de liquidites suffisantes."},
+  {q:"Les dotations aux amortissements sont :",opts:["Un produit d exploitation","Une charge decaissable","Une charge calculee non decaissable","Une dette financiere"],ans:2,exp:"Les dotations aux amortissements constatent la perte de valeur progressive d un bien. Ce sont des charges calculees : elles reduisent le resultat mais ne donnent lieu a aucun decaissement reel."}
+];
+
+var GLOS=[
+  {term:"Bilan comptable",def:"Document annuel presentant l ensemble des biens (actif) et des ressources/dettes (passif). Photographie du patrimoine a la cloture.",tag:"bilan",col:"#2d6a9f"},
+  {term:"Actif immobilise",def:"Biens detenus durablement (plus d un an) : incorporels (fonds de commerce), corporels (machines, batiments) et financiers (participations).",tag:"bilan",col:"#2d6a9f"},
+  {term:"Actif circulant",def:"Biens et creances a court terme : stocks, creances clients, disponibilites. Se renouvellent dans le cycle d exploitation.",tag:"bilan",col:"#2d6a9f"},
+  {term:"Capitaux propres",def:"Capital social + Reserves + Resultat. Financement interne. Represente le patrimoine net de l entreprise.",tag:"bilan",col:"#2d6a9f"},
+  {term:"FRNG",def:"Fonds de Roulement Net Global = Ressources stables moins Emplois stables. Mesure si les investissements long terme sont finances durablement.",tag:"bilan",col:"#2d6a9f"},
+  {term:"BFR",def:"Besoin en Fonds de Roulement = Actif circulant exploitation moins Passif circulant exploitation. Besoin de financement du cycle d exploitation.",tag:"bilan",col:"#2d6a9f"},
+  {term:"Amortissement",def:"Constatation de la depreciation certaine d un bien. Charge calculee non decaissable.",tag:"bilan",col:"#2d6a9f"},
+  {term:"Compte de resultat",def:"Document listant toutes les charges et produits d un exercice. Difference = resultat net (benefice ou perte).",tag:"cr",col:"#ed8936"},
+  {term:"Charges d exploitation",def:"Depenses liees a l activite courante : achats, salaires, loyers, publicite, amortissements. Toujours hors TVA.",tag:"cr",col:"#ed8936"},
+  {term:"Resultat d exploitation",def:"Produits d exploitation moins Charges d exploitation. Mesure la performance de l activite courante.",tag:"cr",col:"#ed8936"},
+  {term:"Marge commerciale",def:"Ventes de marchandises moins Cout d achat. Indicateur central des entreprises commerciales.",tag:"sig",col:"#9f7aea"},
+  {term:"Valeur Ajoutee",def:"MC + Production moins Consommations tiers. Richesse creee, repartie entre salaries, Etat, banques et l entreprise.",tag:"sig",col:"#9f7aea"},
+  {term:"EBE",def:"Excedent Brut d Exploitation = VA + Subventions moins Impots moins Charges personnel. Performance operationnelle brute.",tag:"sig",col:"#9f7aea"},
+  {term:"Taux de marge nette",def:"Resultat d exploitation divise CA fois 100. Part du CA qui devient resultat.",tag:"sig",col:"#9f7aea"},
+  {term:"Taux d integration",def:"Valeur Ajoutee divise CA fois 100. Part du CA transformee en richesse propre.",tag:"sig",col:"#9f7aea"}
+];
+
+var SIG_INTERP=[
+  {name:"Marge commerciale (366 994 euros)",q1:"Que traduit ce resultat ?",opts1:["L entreprise degage une marge positive sur ses ventes","L entreprise vend ses marchandises a perte","L entreprise n a pas realise de ventes"],ans1:0,q2:"Pourquoi la situation est correcte sur ce point ?",opts2:["Parce que les charges de personnel sont faibles","Parce que le prix de vente est superieur au cout d achat","Parce que l EBE est positif"],ans2:1},
+  {name:"Valeur Ajoutee (224 994 euros)",q1:"Que mesure la Valeur Ajoutee ?",opts1:["Le benefice net","La richesse creee apres deduction des achats externes","Le chiffre d affaires total"],ans1:1,q2:"Comment interpreter ce niveau de VA ?",opts2:["L entreprise cree de la richesse mais doit surveiller ses charges fixes","L entreprise ne cree aucune richesse","La VA est anormalement elevee"],ans2:0},
+  {name:"Resultat d exploitation (moins 39 128 euros)",q1:"Que signifie un RE negatif ?",opts1:["L activite courante est rentable","L activite courante genere des pertes : charges superieures aux produits","L entreprise a rembourse ses emprunts"],ans1:1,q2:"Quelle est la principale cause probable ?",opts2:["Les dotations aux amortissements et autres charges absorbent tout l EBE","Les ventes sont insuffisantes","La marge commerciale est negative"],ans2:0}
+];
+
+var SOLARIS_CALC=[
+  {label:"Taux de marge commerciale",formula:"Marge commerciale divise Ventes de marchandises fois 100",val:47.6,tol:0.5},
+  {label:"Taux d integration (VA/CA)",formula:"Valeur Ajoutee divise Chiffre d affaires fois 100",val:35.9,tol:0.5},
+  {label:"Taux de marge brute (EBE/CA)",formula:"EBE divise Chiffre d affaires fois 100",val:12.7,tol:0.5},
+  {label:"Taux de marge nette (RE/CA)",formula:"Resultat d exploitation divise Chiffre d affaires fois 100",val:11.1,tol:0.5}
+];
+var SOLARIS_EVOL=[
+  {label:"Evolution du chiffre d affaires",formula:"(CA N moins CA N-1) divise CA N-1 fois 100",val:4.7,tol:0.5},
+  {label:"Evolution de la marge commerciale",formula:"(MC N moins MC N-1) divise MC N-1 fois 100",val:3.8,tol:0.5},
+  {label:"Evolution de la Valeur Ajoutee",formula:"(VA N moins VA N-1) divise VA N-1 fois 100",val:8.9,tol:0.5},
+  {label:"Evolution de l EBE",formula:"(EBE N moins EBE N-1) divise EBE N-1 fois 100",val:19.9,tol:0.5}
+];
+
+function initTL(){
+  var html="";
+  TL.forEach(function(t){
+    html+='<div class="tli"><div class="tldot" style="background:'+t.col+';box-shadow:0 0 0 2px '+t.col+'"></div><div class="tltime">'+t.t+'</div><div class="tltitle">'+t.title+'</div><div class="tldesc">'+t.desc+'</div></div>';
+  });
+  document.getElementById("tlc").innerHTML=html;
+}
+
+function initGlos(){
+  var grid=document.getElementById("glosGrid");
+  grid.innerHTML="";
+  GLOS.forEach(function(g){
+    var div=document.createElement("div");
+    div.className="gcard";div.dataset.tag=g.tag;
+    div.addEventListener("click",function(){this.classList.toggle("flipped");});
+    var front=document.createElement("div");front.className="gfront";front.style.background=g.col;
+    front.innerHTML="<div><span style=\"background:rgba(255,255,255,.25);color:white;padding:2px 7px;border-radius:20px;font-size:.68rem;font-weight:700;display:inline-block;margin-bottom:5px\">"+g.tag.toUpperCase()+"</span><br>"+g.term+"</div>";
+    var back=document.createElement("div");back.className="gback";back.textContent=g.def;
+    div.appendChild(front);div.appendChild(back);grid.appendChild(div);
+  });
+}
+function fG(tag){document.querySelectorAll(".gcard").forEach(function(c){c.style.display=(tag==="all"||c.dataset.tag===tag)?"":"none";});}
+
+function initSIG(){
+  var html="";
+  SIGD.forEach(function(s,i){
+    html+='<tr class="sr"><td><strong>'+s.name+'</strong><div id="sigform'+i+'" style="display:none;font-size:.75rem;color:#2d6a9f;margin-top:3px;font-style:italic">Formule : '+s.formula+'</div></td>';
+    html+='<td><input type="number" id="si'+i+'" placeholder="Votre calcul" step="1" style="width:130px;border:1px solid #cbd5e0;border-radius:6px;padding:4px 8px;font-size:.88rem"></td>';
+    html+='<td><button id="sigib'+i+'" onclick="showSigIndice('+i+')" style="background:#fff8e1;border:1px solid #f6ad55;border-radius:6px;padding:3px 10px;font-size:.78rem;font-weight:600;color:#92400e;cursor:pointer">Indice -5 pts</button></td>';
+    html+='<td id="sr'+i+'"></td></tr>';
+  });
+  document.getElementById("sigBody").innerHTML=html;
+  document.getElementById("sigCorBtn").innerHTML=isT?'<button class="btn btnt" onclick="showCor()">Corrige</button>':'<span style="font-size:.8rem;color:#718096">Corrige reserve au formateur</span>';
+}
+function showSigIndice(i){
+  var btn=document.getElementById("sigib"+i);
+  if(btn.disabled)return;
+  btn.disabled=true;btn.style.opacity=".4";btn.textContent="Indice utilise";
+  document.getElementById("sigform"+i).style.display="block";
+  if(!isT){sc[team].sig=Math.max(0,sc[team].sig-5);updScore();}
+}
+function checkSIG(){
+  var ok=0;
+  SIGD.forEach(function(s,i){
+    document.getElementById("sigform"+i).style.display="block";
+    var v=parseFloat(document.getElementById("si"+i).value);
+    var el=document.getElementById("sr"+i);
+    if(isNaN(v)){el.innerHTML='<span style="color:#a0aec0">--</span>';return;}
+    if(Math.abs(v-s.val)<10){ok++;el.innerHTML='<span class="sok">OK '+s.val+' euros</span>';}
+    else{el.innerHTML='<span class="sko">Resultat : '+s.val+' euros</span>';}
+  });
+  var pts=ok*80;
+  if(!isT){sc[team].sig=Math.max(sc[team].sig,pts);updScore();}
+  var msg=ok===SIGD.length?"Parfait, tous les SIG sont corrects !":ok>=3?"Bien joue ! Verifiez les formules affichees.":"Consultez les formules affichees et l onglet Cours.";
+  document.getElementById("sigMsg").innerHTML='<div style="background:#ebf8ff;border-radius:8px;padding:.9rem;color:#1e3a5f"><span style="font-weight:700">'+(isT?"Corrige":team)+' : '+ok+'/'+SIGD.length+' corrects + '+pts+' pts</span><br><span style="font-size:.85rem;margin-top:4px;display:block">'+msg+'</span></div>';
+}
+function showCor(){SIGD.forEach(function(s,i){document.getElementById("si"+i).value=s.val;document.getElementById("sr"+i).innerHTML='<span class="sok">OK '+s.val+' euros</span>';document.getElementById("sigform"+i).style.display="block";});}
+function resetSIG(){SIGD.forEach(function(s,i){document.getElementById("si"+i).value="";document.getElementById("sr"+i).innerHTML="";document.getElementById("sigform"+i).style.display="none";});document.getElementById("sigMsg").innerHTML="";}
+
+var fi=0,ftimer,fv=15,fDone=false;
+function initFlash(){renderFlash();}
+function renderFlash(){
+  var q=FQ[fi%FQ.length];var L=["A","B","C","D"];
+  var opts="";q.opts.forEach(function(o,i){opts+='<div class="fopt" id="fo'+i+'" onclick="ansF('+i+','+q.ans+')">'+L[i]+". "+o+"</div>";});
+  var flashBonusBtns='';
+  if(isT){
+    flashBonusBtns='<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:.5rem">'+
+    '<span style="color:white;font-size:.82rem;align-self:center;opacity:.8">+50 pts :</span>'+
+    Object.keys(TPINS).map(function(t){
+      return '<button onclick="addB50ToTeam(\''+t+'\')" style="background:'+COL[t]+';border:none;border-radius:8px;padding:5px 14px;color:white;font-weight:700;cursor:pointer;font-size:.85rem">'+t+'</button>';
+    }).join('')+'</div>';
+  }
+  var btns=isT?'<button class="btn btnp" onclick="nxFlash()">Question suivante</button>'+flashBonusBtns:'<div style="background:rgba(255,255,255,.1);border-radius:8px;padding:.6rem 1.2rem;color:white;font-size:.85rem">Attendez la question suivante du formateur</div>';
+  document.getElementById("flashC").innerHTML='<div class="fbg"><h3>Defi Flash - Question '+(fi+1)+'</h3><div class="fq">'+q.q+'</div><div class="ft" id="fti">15</div><div class="fopts">'+opts+'</div></div><div style="text-align:center;margin-top:1rem;display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap">'+btns+'</div><div id="fexp" style="max-width:560px;margin:.8rem auto 0;background:rgba(255,255,255,.1);border-radius:10px;padding:.85rem;color:white;font-size:.83rem;display:none">'+q.exp+'</div>';
+  startFT();
+}
+function startFT(){
+  clearInterval(ftimer);fv=15;fDone=false;
+  var el=document.getElementById("fti");el.textContent=15;el.className="ft";
+  ftimer=setInterval(function(){
+    fv--;
+    var e=document.getElementById("fti");
+    if(!e){clearInterval(ftimer);return;}
+    e.textContent=fv;
+    if(fv<=5)e.className="ft urg";
+    if(fv<=0){clearInterval(ftimer);if(!fDone&&isT)revF(FQ[fi%FQ.length].ans);}
+  },1000);
+}
+function ansF(i,ans){if(fDone)return;fDone=true;clearInterval(ftimer);document.getElementById("fo"+i).classList.add(i===ans?"correct":"wrong");if(i!==ans)document.getElementById("fo"+ans).classList.add("correct");document.getElementById("fexp").style.display="block";}
+function revF(ans){fDone=true;var e=document.getElementById("fo"+ans);if(e)e.classList.add("correct");var ex=document.getElementById("fexp");if(ex)ex.style.display="block";}
+function nxFlash(){clearInterval(ftimer);fi++;fv=15;renderFlash();}
+function addB50(){sc[team].bonus+=50;updScore();alert("+50 pts equipe "+team+" !");}
+function addB50ToTeam(t){
+  sc[t].bonus+=50;
+  updScore();
+  var msg=document.createElement("div");
+  msg.style.cssText="position:fixed;top:20px;left:50%;transform:translateX(-50%);background:"+COL[t]+";color:white;padding:12px 28px;border-radius:12px;font-weight:700;font-size:1.1rem;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,.3)";
+  msg.textContent="+50 pts equipe "+t+" !";
+  document.body.appendChild(msg);
+  setTimeout(function(){document.body.removeChild(msg);},2500);
+}
+
+var q5i=0,q5s=0,q5d=false,t5,tv5=30;
+var q6i=0,q6s=0,q6d=false,t6,tv6=40;
+
+function rQ(q,cid){
+  var L=["A","B","C","D"];
+  var hint=(q.hint&&cid==="qc6")?'<div style="margin-top:.7rem"><button onclick="showI(\''+cid+'\',\''+q.hint+'\','+q6i+')" id="ibtn'+cid+'" style="background:#fff8e1;border:1px solid #f6ad55;border-radius:8px;padding:5px 14px;font-size:.82rem;font-weight:600;color:#92400e;cursor:pointer">Indice (-5 pts)</button><span id="itxt'+cid+'" style="display:none;margin-left:8px;font-size:.82rem;color:#92400e;font-weight:600"></span></div>':"";
+  var opts="";q.opts.forEach(function(o,i){opts+='<div class="opt" id="o'+cid+i+'" onclick="pick(\''+cid+'\','+i+','+q.ans+')"><div class="oletter">'+L[i]+"</div><span>"+o+"</span></div>";});
+  document.getElementById(cid).innerHTML='<div class="qcard">'+(q.ctx?'<div class="qctx"><strong>Contexte :</strong> '+q.ctx+"</div>":"")+'<div class="qq">'+q.q+'</div><div class="opts">'+opts+"</div>"+hint+'<div class="exp" id="exp'+cid+'">'+q.exp+"</div></div>";
+}
+function showI(cid,hint,qi){
+  var btn=document.getElementById("ibtn"+cid);
+  if(!btn||btn.disabled)return;
+  btn.disabled=true;btn.style.opacity=".4";btn.textContent="Indice utilise";
+  document.getElementById("itxt"+cid).style.display="inline";
+  document.getElementById("itxt"+cid).textContent=hint;
+  if(!isT){q6s=Math.max(0,q6s-5);sc[team].q6=q6s;document.getElementById("qs6").textContent=q6s+" pts";updScore();}
+}
+function pick(cid,i,ans){
+  var is5=cid==="qc5";
+  if((is5&&q5d)||(!is5&&q6d))return;
+  if(is5){q5d=true;clearInterval(t5);}else{q6d=true;clearInterval(t6);}
+  var bns=is5?Math.round((tv5/30)*10):Math.round((tv6/40)*10);
+  var pts=(i===ans)?20+bns:0;
+  document.getElementById("o"+cid+i).classList.add(i===ans?"correct":"wrong");
+  if(i!==ans)document.getElementById("o"+cid+ans).classList.add("correct");
+  document.getElementById("exp"+cid).classList.add("show");
+  if(is5){q5s+=pts;document.getElementById("qs5").textContent=q5s+" pts";if(!isT)sc[team].q5=q5s;document.getElementById("bn5").disabled=false;}
+  else{q6s+=pts;document.getElementById("qs6").textContent=q6s+" pts";if(!isT)sc[team].q6=q6s;document.getElementById("bn6").disabled=false;}
+  updScore();
+}
+function sT5(){
+  clearInterval(t5);tv5=30;
+  var el=document.getElementById("tc5");el.textContent=30;el.className="tc";
+  t5=setInterval(function(){
+    tv5--;
+    var e=document.getElementById("tc5");if(!e){clearInterval(t5);return;}
+    e.textContent=tv5;if(tv5<=10)e.className="tc urg";
+    if(tv5<=0){clearInterval(t5);if(!q5d){q5d=true;var oe=document.getElementById("oqc5"+Q5[q5i].ans);if(oe)oe.classList.add("correct");var ex=document.getElementById("expqc5");if(ex)ex.classList.add("show");document.getElementById("bn5").disabled=false;}}
+  },1000);
+}
+function sT6(){
+  clearInterval(t6);tv6=40;
+  var el=document.getElementById("tc6");el.textContent=40;el.className="tc";
+  t6=setInterval(function(){
+    tv6--;
+    var e=document.getElementById("tc6");if(!e){clearInterval(t6);return;}
+    e.textContent=tv6;if(tv6<=10)e.className="tc urg";
+    if(tv6<=0){clearInterval(t6);if(!q6d){q6d=true;var oe=document.getElementById("oqc6"+Q6[q6i].ans);if(oe)oe.classList.add("correct");var ex=document.getElementById("expqc6");if(ex)ex.classList.add("show");document.getElementById("bn6").disabled=false;}}
+  },1000);
+}
+function lq5(){q5d=false;rQ(Q5[q5i],"qc5");document.getElementById("qi5").textContent="Q "+(q5i+1)+"/"+Q5.length;document.getElementById("pb5").style.width=(q5i/Q5.length*100)+"%";document.getElementById("qt5").textContent=isT?"Formateur":team;document.getElementById("bn5").disabled=true;sT5();}
+function lq6(){q6d=false;rQ(Q6[q6i],"qc6");document.getElementById("qi6").textContent="Q "+(q6i+1)+"/"+Q6.length;document.getElementById("pb6").style.width=(q6i/Q6.length*100)+"%";document.getElementById("qt6").textContent=isT?"Formateur":team;document.getElementById("bn6").disabled=true;sT6();}
+function nx5(){q5i++;if(q5i>=Q5.length)res5();else lq5();}
+function nx6(){q6i++;if(q6i>=Q6.length)res6();else lq6();}
+function res5(){clearInterval(t5);var p=Math.round(q5s/(Q5.length*30)*100);var m=p>=80?"Excellent !":p>=60?"Bien joue !":"Revisez les bases.";document.getElementById("qc5").innerHTML='<div class="rp"><div class="rscore">'+q5s+' pts</div><div class="rmsg">'+m+" "+p+'% de reussite</div><button class="btn btns" onclick="q5i=0;q5s=0;lq5();" style="margin-top:1rem">Recommencer</button></div>';document.getElementById("pb5").style.width="100%";document.getElementById("bn5").style.display="none";}
+function res6(){clearInterval(t6);var p=Math.round(q6s/(Q6.length*30)*100);var m=p>=80?"Maitre du C.R. !":p>=60?"Bon travail !":"Pratiquez les SIG.";document.getElementById("qc6").innerHTML='<div class="rp"><div class="rscore">'+q6s+' pts</div><div class="rmsg">'+m+" "+p+'% de reussite</div><button class="btn btns" onclick="q6i=0;q6s=0;lq6();" style="margin-top:1rem">Recommencer</button></div>';document.getElementById("pb6").style.width="100%";document.getElementById("bn6").style.display="none";}
+
+function initSigInterp(){
+  var el=document.getElementById("sigInterpGrid");
+  if(!el)return;
+  var html="";
+  SIG_INTERP.forEach(function(s,i){
+    var o1="";s.opts1.forEach(function(o,j){o1+='<label style="display:flex;align-items:center;gap:8px;font-size:.86rem;cursor:pointer;background:white;border:1px solid #e2e8f0;border-radius:6px;padding:.5rem .7rem"><input type="radio" name="si1_'+i+'" value="'+j+'" onchange="updSI('+i+')"> '+o+"</label>";});
+    var o2="";s.opts2.forEach(function(o,j){o2+='<label style="display:flex;align-items:center;gap:8px;font-size:.86rem;cursor:pointer;background:white;border:1px solid #e2e8f0;border-radius:6px;padding:.5rem .7rem"><input type="radio" name="si2_'+i+'" value="'+j+'" onchange="updSI('+i+')"> '+o+"</label>";});
+    html+='<div style="background:#f7fafc;border-radius:10px;padding:1.2rem;margin-bottom:1rem;border-left:4px solid #2d6a9f"><div style="font-weight:700;color:#1e3a5f;margin-bottom:.8rem">'+s.name+'</div><div style="font-size:.88rem;font-weight:600;margin-bottom:.5rem">'+s.q1+'</div><div style="display:flex;flex-direction:column;gap:.4rem;margin-bottom:.9rem">'+o1+'</div><div style="font-size:.88rem;font-weight:600;margin-bottom:.5rem">'+s.q2+'</div><div style="display:flex;flex-direction:column;gap:.4rem;margin-bottom:.9rem">'+o2+'</div><button id="bsi'+i+'" class="btn btnp" onclick="chkSI('+i+')" disabled style="opacity:.4">Valider</button><div id="rsi'+i+'" style="margin-top:.7rem"></div></div>';
+  });
+  el.innerHTML=html;
+}
+function updSI(i){var v1=document.querySelector("input[name=\"si1_"+i+"\"]:checked"),v2=document.querySelector("input[name=\"si2_"+i+"\"]:checked"),btn=document.getElementById("bsi"+i);if(v1&&v2){btn.disabled=false;btn.style.opacity="1";}}
+function chkSI(i){
+  var s=SIG_INTERP[i];
+  var v1=parseInt(document.querySelector("input[name=\"si1_"+i+"\"]:checked").value);
+  var v2=parseInt(document.querySelector("input[name=\"si2_"+i+"\"]:checked").value);
+  var ok1=v1===s.ans1,ok2=v2===s.ans2,pts=(ok1&&ok2)?50:(ok1||ok2)?25:0;
+  if(!isT){sc[team].sig+=pts;updScore();}
+  var msg=(ok1&&ok2)?'<div style="background:#f0fff4;border:1px solid #9ae6b4;border-radius:8px;padding:.8rem;font-size:.85rem;color:#22543d">Parfait ! +'+pts+' pts</div>':'<div style="background:#fff5f5;border:1px solid #fc8181;border-radius:8px;padding:.8rem;font-size:.85rem;color:#742a2a">Q1 '+(ok1?"OK":"incorrect")+' | Q2 '+(ok2?"OK":"incorrect")+'<br>Reponses : '+s.opts1[s.ans1]+" / "+s.opts2[s.ans2]+" +"+pts+" pts</div>";
+  document.getElementById("rsi"+i).innerHTML=msg;
+  document.getElementById("bsi"+i).disabled=true;document.getElementById("bsi"+i).style.opacity=".4";
+}
+
+async function submitVerdict(){
+  var text=document.getElementById("verdictText").value.trim();
+  if(text.length<50){document.getElementById("verdictRes").innerHTML='<div style="background:#fff5f5;border:1px solid #fc8181;border-radius:8px;padding:.8rem;font-size:.85rem;color:#742a2a">Votre analyse est trop courte. Redigez au moins 3 a 5 phrases.</div>';return;}
+  var btn=document.getElementById("btnV");btn.disabled=true;btn.textContent="Analyse en cours...";
+  document.getElementById("verdictRes").innerHTML='<div style="background:#ebf8ff;border-radius:8px;padding:1rem;text-align:center;color:#2b6cb0">L IA analyse votre reponse...</div>';
+  var prompt="Tu es un prof BTS MCO. Feedback sur analyse Nautic Armor. MC:366994 euros, VA:224994 euros, EBE:14494 euros, RE:-39128 euros NEGATIF. Reponse etudiant: "+text+". Donne feedback: 1.VERDICT 2.CE QUI EST JUSTE 3.CE QUI MANQUE. Bienveillant, francais, 100 mots max.";
+  try{
+    var resp=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":AKEY,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:300,messages:[{role:"user",content:prompt}]})});
+    var data=await resp.json();
+    var fb=data.content[0].text;
+    var good=fb.toLowerCase().indexOf("incorrect")===-1&&fb.toLowerCase().indexOf("correct")>-1;
+    var pts=good?100:fb.toLowerCase().indexOf("incomplet")>-1?50:20;
+    if(!isT){sc[team].bonus+=pts;updScore();}
+    var vr=document.getElementById("verdictRes");vr.innerHTML="";
+    var vb=document.createElement("div");
+    vb.style.cssText="background:"+(good?"#f0fff4":"#fffaf0")+";border:1px solid "+(good?"#9ae6b4":"#f6ad55")+";border-radius:8px;padding:1rem;font-size:.88rem;line-height:1.7";
+    vb.innerHTML="<b>Feedback IA :</b><br>"+fb.replace(/\n/g,"<br>")+"<div style=\"margin-top:.5rem;font-weight:700;color:#2d6a9f\">+"+pts+" pts</div>";
+    vr.appendChild(vb);    btn.textContent="Analyse soumise";
+  }catch(e){
+    document.getElementById("verdictRes").innerHTML='<div style="background:#fff5f5;border:1px solid #fc8181;border-radius:8px;padding:.8rem;font-size:.85rem;color:#742a2a">Erreur de connexion.</div>';
+    btn.disabled=false;btn.textContent="Soumettre pour correction IA";
+  }
+}
+
+function initSolarisTabs(){
+  var cg="",eg="";
+  SOLARIS_CALC.forEach(function(s,i){cg+='<div style="background:#f7fafc;border-radius:8px;padding:.9rem;margin-bottom:.7rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div style="font-weight:700;font-size:.88rem;color:#1e3a5f">'+s.label+'</div><div style="font-size:.78rem;color:#718096;font-family:monospace;margin-top:2px">'+s.formula+'</div></div><div style="display:flex;align-items:center;gap:6px"><input type="number" id="sc'+i+'" step="0.1" placeholder="Votre calcul" style="width:110px;border:1px solid #cbd5e0;border-radius:6px;padding:4px 8px;font-size:.9rem"> %<span id="scr'+i+'"></span></div></div>';});
+  SOLARIS_EVOL.forEach(function(s,i){eg+='<div style="background:#f7fafc;border-radius:8px;padding:.9rem;margin-bottom:.7rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div style="font-weight:700;font-size:.88rem;color:#1e3a5f">'+s.label+'</div><div style="font-size:.78rem;color:#718096;font-family:monospace;margin-top:2px">'+s.formula+'</div></div><div style="display:flex;align-items:center;gap:6px"><input type="number" id="se'+i+'" step="0.1" placeholder="Votre calcul" style="width:110px;border:1px solid #cbd5e0;border-radius:6px;padding:4px 8px;font-size:.9rem"> %<span id="ser'+i+'"></span></div></div>';});
+  document.getElementById("solarisCalcGrid").innerHTML=cg;
+  document.getElementById("solarisEvolGrid").innerHTML=eg;
+}
+function checkSolarisCalc(){
+  var ok=0;
+  SOLARIS_CALC.forEach(function(s,i){var v=parseFloat(document.getElementById("sc"+i).value),el=document.getElementById("scr"+i);if(isNaN(v)){el.innerHTML="";return;}if(Math.abs(v-s.val)<=s.tol){ok++;el.innerHTML=' <span class="sok">OK '+s.val+"%</span>";}else{el.innerHTML=' <span class="sko">Resultat : '+s.val+"%</span>";}});
+  var pts=ok*40;if(!isT){sc[team].bonus+=pts;updScore();}
+  document.getElementById("solarisCalcMsg").innerHTML='<div style="background:#ebf8ff;border-radius:8px;padding:.9rem;font-weight:700;color:#1e3a5f">'+ok+"/"+SOLARIS_CALC.length+" corrects + "+pts+" pts</div>";
+}
+function checkSolarisEvol(){
+  var ok=0;
+  SOLARIS_EVOL.forEach(function(s,i){var v=parseFloat(document.getElementById("se"+i).value),el=document.getElementById("ser"+i);if(isNaN(v)){el.innerHTML="";return;}if(Math.abs(v-s.val)<=s.tol){ok++;el.innerHTML=' <span class="sok">OK '+s.val+"%</span>";}else{el.innerHTML=' <span class="sko">Resultat : '+s.val+"%</span>";}});
+  var pts=ok*40;if(!isT){sc[team].bonus+=pts;updScore();}
+  document.getElementById("solarisEvolMsg").innerHTML='<div style="background:#ebf8ff;border-radius:8px;padding:.9rem;font-weight:700;color:#1e3a5f">'+ok+"/"+SOLARIS_EVOL.length+" corrects + "+pts+" pts</div>";
+}
+function showSolarisTab(tab){
+  document.getElementById("solarisCalcul").style.display=tab==="calcul"?"block":"none";
+  document.getElementById("solarisEvolution").style.display=tab==="evolution"?"block":"none";
+  document.getElementById("solarisAnalyse").style.display=tab==="analyse"?"block":"none";
+  document.getElementById("stab0").className=tab==="calcul"?"btn btnp":"btn btns";
+  document.getElementById("stab1").className=tab==="evolution"?"btn btnp":"btn btns";
+  document.getElementById("stab2").className=tab==="analyse"?"btn btnp":"btn btns";
+}
+async function submitSolaris(){
+  var text=document.getElementById("solarisText").value.trim();
+  if(text.length<50){document.getElementById("solarisRes").innerHTML='<div style="background:#fff5f5;border:1px solid #fc8181;border-radius:8px;padding:.8rem;font-size:.85rem;color:#742a2a">Redigez au moins 3 a 5 phrases.</div>';return;}
+  var btn=document.getElementById("btnSolaris");btn.disabled=true;btn.textContent="Analyse en cours...";
+  document.getElementById("solarisRes").innerHTML='<div style="background:#ebf8ff;border-radius:8px;padding:1rem;text-align:center;color:#2b6cb0">L IA analyse votre reponse...</div>';
+  var prompt="Tu es un prof BTS MCO. Feedback sur analyse Solaris Distribution. MC:437990, VA:1272380, EBE:448620 (+19.9%), RE:392480, tous en hausse. Reponse: "+text+". Donne feedback: 1.VERDICT 2.CE QUI EST JUSTE 3.CE QUI MANQUE. Bienveillant, francais, 100 mots max.";
+  try{
+    var resp=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":AKEY,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:300,messages:[{role:"user",content:prompt}]})});
+    var data=await resp.json();var fb=data.content[0].text;
+    var good=fb.toLowerCase().indexOf("incorrect")===-1&&fb.toLowerCase().indexOf("correct")>-1;
+    var pts=good?100:fb.toLowerCase().indexOf("incomplet")>-1?50:20;
+    if(!isT){sc[team].bonus+=pts;updScore();}
+    var sr=document.getElementById("solarisRes");sr.innerHTML="";
+    var sb=document.createElement("div");
+    sb.style.cssText="background:"+(good?"#f0fff4":"#fffaf0")+";border:1px solid "+(good?"#9ae6b4":"#f6ad55")+";border-radius:8px;padding:1rem;font-size:.88rem;line-height:1.7";
+    sb.innerHTML="<b>Feedback IA :</b><br>"+fb.replace(/\n/g,"<br>")+"<div style=\"margin-top:.5rem;font-weight:700;color:#2d6a9f\">+"+pts+" pts</div>";
+    sr.appendChild(sb);    btn.textContent="Analyse soumise";
+  }catch(e){
+    document.getElementById("solarisRes").innerHTML='<div style="background:#fff5f5;border:1px solid #fc8181;border-radius:8px;padding:.8rem;font-size:.85rem;color:#742a2a">Erreur de connexion.</div>';
+    btn.disabled=false;btn.textContent="Correction IA";
+  }
+}
+
+function updScore(){
+  if(isT){document.getElementById("gscore").textContent="Formateur";return;}
+  var t=sc[team];document.getElementById("gscore").textContent=team+" "+(t.q5+t.q6+t.sig+t.bonus)+" pts";
+}
+function renderScores(){
+  var teams=Object.keys(sc).map(function(t){return {name:t,q5:sc[t].q5,q6:sc[t].q6,sig:sc[t].sig,bonus:sc[t].bonus,total:sc[t].q5+sc[t].q6+sc[t].sig+sc[t].bonus};}).sort(function(a,b){return b.total-a.total;});
+  var med=["1er","2eme","3eme"],cls=["gold","silver","bronze"];
+  var html="";teams.forEach(function(t,i){html+="<tr><td class='"+(cls[i]||"")+"'>"+(med[i]||(i+1))+"</td><td><strong>"+t.name+"</strong></td><td>"+t.q5+"</td><td>"+t.q6+"</td><td>"+t.sig+"</td><td>"+t.bonus+"</td><td><strong>"+t.total+"</strong></td></tr>";});
+  document.getElementById("scoreTbody").innerHTML=html;
+  var pb="";teams.forEach(function(t){pb+='<div style="margin-bottom:.85rem"><div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:3px"><span><strong>'+t.name+"</strong></span><span>"+t.total+' pts</span></div><div style="background:#e2e8f0;border-radius:20px;height:9px;overflow:hidden"><div style="background:'+COL[t.name]+";width:"+Math.min(100,(t.total/900)*100)+'%;height:100%;border-radius:20px;transition:width 1s"></div></div></div>';});
+  document.getElementById("progBars").innerHTML=pb;
+}
+function initTeacher(){
+  if(!isT)return;
+  var mg="";Object.keys(sc).forEach(function(t){mg+='<div class="msc"><div class="mn">'+t+'</div><label>Points bonus</label><input type="number" id="mb-'+t+'" value="0" min="0" step="10"></div>';});
+  document.getElementById("manualGrid").innerHTML=mg;
+  var cd='<p style="font-size:.85rem;color:#718096;margin-bottom:.9rem">Codes a communiquer en debut de seance.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem">';
+  Object.keys(TPINS).forEach(function(t){cd+='<div style="background:white;border:2px solid '+COL[t]+';border-radius:10px;padding:.9rem;text-align:center"><div style="font-size:1.4rem">'+t+'</div><div style="font-weight:700;margin:3px 0">'+t+'</div><div style="font-size:1.3rem;font-weight:900;letter-spacing:.3rem;color:'+COL[t]+'">'+TPINS[t]+'</div></div>';});
+  cd+="</div>";
+  document.getElementById("codesDisplay").innerHTML=cd;
+  var sc_html='<table class="sigtbl"><thead><tr><th>SIG</th><th>Formule</th><th>Resultat</th></tr></thead><tbody>';
+  SIGD.forEach(function(s){sc_html+='<tr class="sr"><td>'+s.name+'</td><td style="font-size:.78rem;color:#718096">'+s.formula+'</td><td style="color:#22543d;font-weight:700">'+s.val+' euros</td></tr>';});
+  sc_html+="</tbody></table>";
+  document.getElementById("sigCorFull").innerHTML=sc_html;
+}
+function applyBonus(){Object.keys(sc).forEach(function(t){var v=parseInt(document.getElementById("mb-"+t).value)||0;sc[t].bonus+=v;document.getElementById("mb-"+t).value=0;});alert("Bonus appliques !");renderScores();}
+function resetAll(){if(!confirm("Reinitialiser tous les scores ?"))return;Object.keys(sc).forEach(function(t){sc[t]={q5:0,q6:0,sig:0,bonus:0};});alert("Scores reinitialises.");renderScores();}
+</script>
+</body>
+</html>
